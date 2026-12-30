@@ -1,6 +1,7 @@
 import { useLayersStore, type LayerId } from '@/store/layersStore';
 import { GIBS_OVERLAY_LAYERS } from '@/services/gibsLayers';
 import GibsOverlay from '@/components/overlays/GibsOverlay';
+import GibsFiresOverlay from '@/components/overlays/GibsFiresOverlay';
 import { firmsMapKey } from '@/services/firmsApi';
 
 /**
@@ -9,11 +10,9 @@ import { firmsMapKey } from '@/services/firmsApi';
  * base layer e prima dei marker dati (z-order: base < gibs overlay <
  * terminator < markers).
  *
- * Caso speciale `gibs_fires`: lo escludiamo se il layer FIRMS è attivo e la
- * map key è ASSENTE — in quello scenario `GibsFiresOverlay` (gestito dalla
- * Fase 2.5) renderizza già lo stesso tile come fallback NRT-less. Senza
- * questo gate, l'utente vedrebbe il tile renderizzato due volte (saturazione
- * rosso doppia) quando entrambi i toggle sono attivi.
+ * Caso speciale `gibs_fires`: è un WMS su due giorni, disegnato da
+ * `GibsFiresOverlay`. Lo escludiamo se il layer "Incendi" è attivo senza map
+ * key, perché in quel caso Home disegna già le stesse immagini.
  */
 export default function GibsOverlayHost() {
   const overlays = useLayersStore((s) => s.overlays);
@@ -26,7 +25,10 @@ export default function GibsOverlayHost() {
         const id = layer.id as LayerId;
         const isEnabled = overlays[id]?.enabled ?? false;
         if (!isEnabled) return null;
-        if (id === 'gibs_fires' && firmsEnabled && !firmsHasKey) return null;
+        if (id === 'gibs_fires') {
+          if (firmsEnabled && !firmsHasKey) return null;
+          return <GibsFiresOverlay key={id} opacity={overlays[id].opacity} />;
+        }
         return <GibsOverlay key={id} layerId={id} />;
       })}
     </>

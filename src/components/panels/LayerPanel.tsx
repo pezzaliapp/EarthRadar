@@ -439,7 +439,7 @@ function EonetRow() {
  *
  * - Se VITE_FIRMS_MAP_KEY è configurata: badge FIRMS, selettore source,
  *   slider day range 1..7.
- * - Se manca: badge giallo "GIBS · MODIS Fires (fallback)" + CTA per
+ * - Se manca: badge giallo "NASA GIBS · VIIRS" + CTA per
  *   ottenere una map key gratuita. I controlli di FIRMS restano nascosti
  *   perché in questo caso l'overlay GIBS è giornaliero e non parametrizzabile.
  */

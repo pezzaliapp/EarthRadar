@@ -135,6 +135,17 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
+          // Incendi (WMS): l'immagine di oggi cambia di continuo, cache breve.
+          // Gli errori del WMS arrivano come XML con stato 200: non vanno salvati.
+          {
+            urlPattern: /^https:\/\/gibs\.earthdata\.nasa\.gov\/wms\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'nasa-gibs-wms',
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 30 },
+              cacheableResponse: { statuses: [200], headers: { 'Content-Type': 'image/png' } },
+            },
+          },
           {
             urlPattern: /^https:\/\/gibs\.earthdata\.nasa\.gov\//,
             handler: 'CacheFirst',

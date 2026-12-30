@@ -13,6 +13,7 @@ import { useQuakes } from '@/hooks/useQuakes';
 import { useAircraftDemand, useAircraftView } from '@/hooks/useAircraftFeed';
 import { useApplyIncomingDeepLink } from '@/hooks/useApplyIncomingDeepLink';
 import { useNotificationsRunner } from '@/hooks/useNotifications';
+import { firmsMapKey } from '@/services/firmsApi';
 import { useLayersStore } from '@/store/layersStore';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -104,6 +105,8 @@ export default function Home() {
   const eonetSelectedId = useLayersStore((s) => s.eonetSelectedEventId);
   const issEnabled = useLayersStore((s) => s.overlays.iss?.enabled ?? false);
   const firmsEnabled = useLayersStore((s) => s.overlays.firms?.enabled ?? false);
+  const firmsOpacity = useLayersStore((s) => s.overlays.firms?.opacity ?? 1);
+  const firmsHasKey = firmsMapKey() !== null;
   const selectedFireId = useLayersStore((s) => s.selectedFireId);
   const lightningEnabled = useLayersStore((s) => s.overlays.lightning?.enabled ?? false);
   const camEnabled = useLayersStore((s) => s.overlays.cam?.enabled ?? false);
@@ -229,9 +232,9 @@ export default function Home() {
                     <FireLayer />
                   </Suspense>
                 )}
-                {firmsEnabled && (
+                {firmsEnabled && !firmsHasKey && (
                   <Suspense fallback={null}>
-                    <GibsFiresOverlay />
+                    <GibsFiresOverlay opacity={firmsOpacity} />
                   </Suspense>
                 )}
                 {lightningEnabled && (
