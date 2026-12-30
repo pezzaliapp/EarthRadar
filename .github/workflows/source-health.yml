@@ -1,0 +1,57 @@
+name: Controllo fonti
+
+# Ogni giorno verifica che le fonti dei dati rispondano e siano aggiornate.
+# Se una si rompe apre (o aggiorna) una sola issue "stato-fonti"; quando
+# tornano tutte a posto la chiude.
+#
+# NB: GitHub sospende i workflow pianificati dopo 60 giorni senza attività nel
+# repository; si riattivano dalla scheda Actions.
+on:
+  schedule:
+    # Pomeriggio UTC: i prodotti NASA del giorno prima sono di norma già usciti.
+    - cron: '23 14 * * *'
+  workflow_dispatch:
+  # Prova dello script quando cambia: solo riepilogo, nessuna issue.
+  pull_request:
+    paths:
+      - '.github/workflows/source-health.yml'
+      - 'scripts/sourceHealth*'
+      - 'src/services/**'
+
+concurrency:
+  group: source-health-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Fonti dati
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Controlla le fonti
+        if: github.event_name == 'pull_request'
+        run: npm run sources
+
+      - name: Controlla le fonti e aggiorna la segnalazione
+        if: github.event_name != 'pull_request'
+        run: npm run sources -- --issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
