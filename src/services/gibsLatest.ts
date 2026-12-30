@@ -16,8 +16,8 @@ import { gibsTimeFor, gibsTileUrlAt, type GibsLayer } from './gibsLayers';
 const TTL_MS = 5 * 60 * 1000;
 const TIMEOUT_MS = 8000;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
-/** Quanti orari provare: l'elenco può precedere i tile di qualche minuto. */
-const MAX_CANDIDATES = 3;
+/** Quanti orari leggere: il più recente si scarta, gli altri si provano in ordine. */
+const MAX_CANDIDATES = 4;
 
 /** ISO senza millisecondi, come richiesto da GIBS. */
 function iso(ms: number): string {
@@ -57,11 +57,15 @@ export function gibsTimesUrl(layer: GibsLayer, now: Date): string {
   return `${base}/1.0.0/${name}/default/${layer.matrixSet}/all/${iso(end - WINDOW_MS)}--${iso(end)}.xml`;
 }
 
-/** Cerca l'ultima immagine scaricabile. Lancia un errore se non ne trova. */
+/**
+ * Cerca l'ultima immagine completa. La più recente in elenco si scarta: GIBS la
+ * elenca mentre sta ancora caricando i tile (visto: 27 su 35), e provarne uno
+ * non basta ad accorgersene. Lancia un errore se non ne trova.
+ */
 export async function findLatestGibsTime(layer: GibsLayer, now: Date = new Date()): Promise<string> {
   const res = await fetch(gibsTimesUrl(layer, now), { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`GIBS orari HTTP ${res.status}`);
-  for (const time of parseGibsTimes(await res.text())) {
+  for (const time of parseGibsTimes(await res.text()).slice(1)) {
     const probe = gibsTileUrlAt(layer, time).replace(/\{[zyx]\}/g, '0');
     const tile = await fetch(probe, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (tile.ok) return time;

@@ -29,6 +29,7 @@ describe('parseGibsTimes', () => {
       '2026-12-30T17:10:00Z',
       '2026-12-30T16:50:00Z',
       '2026-12-30T16:40:00Z',
+      '2026-12-30T16:30:00Z',
     ]);
   });
 
@@ -55,14 +56,14 @@ describe('gibsTimesUrl', () => {
 });
 
 describe('ultima immagine disponibile', () => {
-  it('usa la più recente in elenco', async () => {
+  it('scarta la più recente in elenco, che può essere incompleta', async () => {
     mockGibs(REAL, ['2026-12-30T17:10:00Z', '2026-12-30T16:50:00Z']);
-    expect(await findLatestGibsTime(GOES, NOW)).toBe('2026-12-30T17:10:00Z');
+    expect(await findLatestGibsTime(GOES, NOW)).toBe('2026-12-30T16:50:00Z');
   });
 
   it('ripiega sulla precedente se i tile non sono ancora usciti', async () => {
-    mockGibs(REAL, ['2026-12-30T16:50:00Z']);
-    expect(await findLatestGibsTime(GOES, NOW)).toBe('2026-12-30T16:50:00Z');
+    mockGibs(REAL, ['2026-12-30T16:40:00Z']);
+    expect(await findLatestGibsTime(GOES, NOW)).toBe('2026-12-30T16:40:00Z');
   });
 
   it('segnala un errore se nessuna immagine è scaricabile', async () => {
