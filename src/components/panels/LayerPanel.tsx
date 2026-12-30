@@ -79,6 +79,9 @@ export default function LayerPanel({ className = '' }: Props) {
             label={t('layers.opacity')}
           />
         )}
+        {baseLayer === 'gibs_clouds_geocolor' && (
+          <p className="text-[11px] text-space-200">{t('layers.geoColorHint')}</p>
+        )}
       </fieldset>
 
       {/* DATA LAYERS */}
