@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   groundTrack,
   groundTrackSatrec,
@@ -8,6 +8,7 @@ import {
   parseTleList,
   propagate,
   propagateSatrec,
+  tleCatalogNumber,
   tleToSatrec,
 } from './sgp4Lite';
 
@@ -82,6 +83,66 @@ describe('parseGpRecord', () => {
 
   it('returns null when required fields missing', () => {
     expect(parseGpRecord({ OBJECT_NAME: 'X' })).toBeNull();
+  });
+});
+
+describe('parseGpRecord — dati reali CelesTrak', () => {
+  // La CI gira in UTC, dove l'errore di fuso sarebbe invisibile.
+  beforeAll(() => void vi.stubEnv('TZ', 'Asia/Tokyo'));
+  afterAll(() => void vi.unstubAllEnvs());
+
+  // GP-JSON e TLE ufficiale dello stesso elset, scaricati il 2026-12-30.
+  const ISS_GP = {
+    OBJECT_NAME: 'ISS (ZARYA)',
+    OBJECT_ID: '1998-067A',
+    EPOCH: '2026-12-30T05:10:32.122848',
+    MEAN_MOTION: 15.50060364,
+    ECCENTRICITY: 0.00064275,
+    INCLINATION: 51.6326,
+    RA_OF_ASC_NODE: 49.8177,
+    ARG_OF_PERICENTER: 183.1613,
+    MEAN_ANOMALY: 176.9336,
+    EPHEMERIS_TYPE: 0,
+    CLASSIFICATION_TYPE: 'U',
+    NORAD_CAT_ID: 25544,
+    ELEMENT_SET_NO: 999,
+    REV_AT_EPOCH: 60214,
+    BSTAR: 0.00017179874,
+    MEAN_MOTION_DOT: 9.385e-5,
+    MEAN_MOTION_DDOT: 0,
+  };
+  const OFFICIAL = {
+    name: 'ISS (ZARYA)',
+    line1: '1 25544U 98067A   26364.21564957  .00009385  00000+0  17180-3 0  9994',
+    line2: '2 25544  51.6326  49.8177 0006427 183.1613 176.9336 15.50060364602141',
+  };
+
+  it('epoch UTC e BSTAR coincidono con il TLE ufficiale', () => {
+    const tle = parseGpRecord(ISS_GP)!;
+    expect(tle.line1.slice(0, 18)).toBe(OFFICIAL.line1.slice(0, 18));
+    // Date tronca ai millisecondi: l'ultima cifra dell'epoca può differire di 1 (< 1 ms).
+    expect(Number(tle.line1.slice(18, 32))).toBeCloseTo(Number(OFFICIAL.line1.slice(18, 32)), 7);
+    expect(tleToSatrec(tle).bstar).toBeCloseTo(tleToSatrec(OFFICIAL).bstar, 10);
+    const at = new Date('2026-12-30T16:00:00Z');
+    const a = propagate(tle, at)!;
+    const b = propagate(OFFICIAL, at)!;
+    expect(a.lat).toBeCloseTo(b.lat, 2);
+    expect(a.lon).toBeCloseTo(b.lon, 2);
+  });
+
+  it.each([100057, 270001, 339999, 799500123])('propaga anche il catalogo %i', (id) => {
+    const at = new Date('2026-12-30T16:00:00Z');
+    const p = propagate(parseGpRecord({ ...ISS_GP, NORAD_CAT_ID: id })!, at);
+    expect(p).not.toBeNull();
+    expect(p!.lat).toBeCloseTo(propagate(OFFICIAL, at)!.lat, 2);
+  });
+
+  it('codifica Alpha-5 senza I e O', () => {
+    expect(tleCatalogNumber(900)).toBe('00900');
+    expect(tleCatalogNumber(99999)).toBe('99999');
+    expect(tleCatalogNumber(100057)).toBe('A0057');
+    expect(tleCatalogNumber(180000)).toBe('J0000');
+    expect(tleCatalogNumber(339999)).toBe('Z9999');
   });
 });
 

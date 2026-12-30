@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildCurrentUrl, parseCurrentResponse } from './openMeteoApi';
 
 const RESP = {
@@ -45,6 +45,17 @@ describe('parseCurrentResponse', () => {
     expect(p!.weatherCode).toBe(2);
     expect(p!.timezone).toBe('Europe/Rome');
     expect(new Date(p!.observedAt).toISOString().startsWith('2026-05-03')).toBe(true);
+  });
+
+  it('converts the local time of the point to the real UTC instant', () => {
+    vi.stubEnv('TZ', 'Europe/Rome'); // la CI gira in UTC
+    const p = parseCurrentResponse({
+      timezone: 'Asia/Tokyo',
+      utc_offset_seconds: 32400,
+      current: { time: '2026-12-31T01:45' },
+    });
+    expect(new Date(p!.observedAt).toISOString()).toBe('2026-12-30T16:45:00.000Z');
+    vi.unstubAllEnvs();
   });
 
   it('returns null on missing current/time', () => {

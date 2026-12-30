@@ -52,7 +52,8 @@ export async function fetchGroup(
 ): Promise<CachedResult<SatelliteRecord[]>> {
   const url = `https://celestrak.org/NORAD/elements/gp.php?GROUP=${encodeURIComponent(group)}&FORMAT=json`;
   return cachedFetchTraced<SatelliteRecord[]>({
-    key: `earthradar:celestrak:${group}`,
+    // v2: i TLE salvati prima avevano epoca e BSTAR errati, non vanno riusati.
+    key: `earthradar:celestrak:v2:${group}`,
     ttlMs: TTL_MS,
     fetcher: async () => {
       const res = await fetch(url, { headers: { Accept: 'application/json' } });

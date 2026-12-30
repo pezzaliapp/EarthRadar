@@ -45,12 +45,12 @@ export const GIBS_LAYERS: GibsLayer[] = [
   // --- BASE LAYERS (mutuamente esclusivi) ---
   {
     id: 'gibs_modis_truecolor',
-    name: { it: 'MODIS Terra (vero colore)', en: 'MODIS Terra (true color)' },
+    name: { it: 'MODIS Aqua (vero colore)', en: 'MODIS Aqua (true color)' },
     description: {
-      it: 'Vero colore diurno, sensore MODIS sul satellite Terra. Aggiornato 1×/giorno.',
-      en: 'Daytime true color from the MODIS sensor on Terra. Updated once a day.',
+      it: 'Vero colore diurno, sensore MODIS sul satellite Aqua. Aggiornato 1×/giorno.',
+      en: 'Daytime true color from the MODIS sensor on Aqua. Updated once a day.',
     },
-    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/${TIME}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,
+    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Aqua_CorrectedReflectance_TrueColor/default/${TIME}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,
     attribution: GIBS_ATTR,
     maxZoom: 9,
     matrixSet: 'GoogleMapsCompatible_Level9',
@@ -59,12 +59,12 @@ export const GIBS_LAYERS: GibsLayer[] = [
   },
   {
     id: 'gibs_viirs_truecolor',
-    name: { it: 'VIIRS Suomi NPP (vero colore)', en: 'VIIRS Suomi NPP (true color)' },
+    name: { it: 'VIIRS NOAA-20 (vero colore)', en: 'VIIRS NOAA-20 (true color)' },
     description: {
-      it: 'Vero colore diurno, sensore VIIRS sul satellite Suomi NPP. Spesso più definito di MODIS.',
-      en: 'Daytime true color from the VIIRS sensor on Suomi NPP. Usually sharper than MODIS.',
+      it: 'Vero colore diurno, sensore VIIRS sul satellite NOAA-20. Spesso più definito di MODIS.',
+      en: 'Daytime true color from the VIIRS sensor on NOAA-20. Usually sharper than MODIS.',
     },
-    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${TIME}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,
+    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${TIME}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,
     attribution: GIBS_ATTR,
     maxZoom: 9,
     matrixSet: 'GoogleMapsCompatible_Level9',
@@ -125,7 +125,7 @@ export const GIBS_LAYERS: GibsLayer[] = [
       it: 'Aerosol Optical Depth combinato MODIS Terra + Aqua. Indica polveri, fumo, smog.',
       en: 'Combined MODIS Terra + Aqua Aerosol Optical Depth. Dust, smoke, smog.',
     },
-    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Combined_Value-Added_AOD/default/${TIME}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,
+    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Combined_Value_Added_AOD/default/${TIME}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,
     attribution: GIBS_ATTR,
     maxZoom: 6,
     matrixSet: 'GoogleMapsCompatible_Level6',
@@ -148,12 +148,12 @@ export const GIBS_LAYERS: GibsLayer[] = [
   },
   {
     id: 'gibs_snow',
-    name: { it: 'Copertura nevosa (MODIS)', en: 'Snow cover (MODIS)' },
+    name: { it: 'Copertura nevosa (VIIRS)', en: 'Snow cover (VIIRS)' },
     description: {
-      it: 'Copertura nevosa MODIS Terra. Aggiornata 1×/giorno.',
-      en: 'MODIS Terra snow cover. Updated once a day.',
+      it: 'Copertura nevosa VIIRS NOAA-20. Aggiornata 1×/giorno.',
+      en: 'VIIRS NOAA-20 snow cover. Updated once a day.',
     },
-    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_Snow_Cover/default/${TIME}/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png`,
+    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_NDSI_Snow_Cover/default/${TIME}/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png`,
     attribution: GIBS_ATTR,
     maxZoom: 8,
     matrixSet: 'GoogleMapsCompatible_Level8',
@@ -162,15 +162,15 @@ export const GIBS_LAYERS: GibsLayer[] = [
   },
   {
     id: 'gibs_seaice',
-    name: { it: 'Ghiaccio marino (AMSR2)', en: 'Sea ice (AMSR2)' },
+    name: { it: 'Ghiaccio marino (GHRSST MUR)', en: 'Sea ice (GHRSST MUR)' },
     description: {
-      it: 'Concentrazione ghiaccio marino 12km dal sensore AMSR2 (GCOM-W1).',
-      en: 'AMSR2 12 km sea ice concentration from GCOM-W1.',
+      it: 'Concentrazione del ghiaccio marino dall’analisi globale GHRSST MUR. Aggiornata 1×/giorno.',
+      en: 'Sea ice concentration from the GHRSST MUR global analysis. Updated once a day.',
     },
-    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/AMSR2_Sea_Ice_Concentration_12km/default/${TIME}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,
+    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GHRSST_L4_MUR_Sea_Ice_Concentration/default/${TIME}/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png`,
     attribution: GIBS_ATTR,
-    maxZoom: 6,
-    matrixSet: 'GoogleMapsCompatible_Level6',
+    maxZoom: 7,
+    matrixSet: 'GoogleMapsCompatible_Level7',
     format: 'png',
     category: 'overlay',
   },
@@ -261,9 +261,9 @@ function shortLabelFor(id: string): string {
     case 'gibs_fires':
       return 'MODIS Fires';
     case 'gibs_snow':
-      return 'MODIS Snow';
+      return 'VIIRS Snow';
     case 'gibs_seaice':
-      return 'AMSR2 Sea Ice';
+      return 'MUR Sea Ice';
     default:
       return id;
   }

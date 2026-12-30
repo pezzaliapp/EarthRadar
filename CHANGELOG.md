@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — sfondi NASA, satelliti e orario meteo
+
+- **Mappa 2D senza sfondo**: VIIRS Suomi NPP e MODIS Terra non pubblicano più immagini recenti su
+  GIBS; ora si usano VIIRS NOAA-20 e MODIS Aqua.
+- **Overlay GIBS in errore 400**: aerosol (`MODIS_Combined_Value_Added_AOD`), neve
+  (`VIIRS_NOAA20_NDSI_Snow_Cover`), ghiaccio marino (`GHRSST_L4_MUR_Sea_Ice_Concentration`).
+  Il fallback incendi `MODIS_Fires_All` resta da sostituire.
+- **Posizione dei satelliti**: l'epoca CelesTrak (UTC senza `Z`) era letta come ora locale,
+  con 1–2 ore di errore orbitale in Italia; anche il BSTAR era 100 volte troppo piccolo.
+- **Satelliti con catalogo oltre 99999**: ora compaiono (codifica Alpha-5).
+- **Orario meteo**: corretto per i punti in un fuso diverso da quello del browser.
+- `react-router-dom` 6.30.6 (ultima 6.x); gli avvisi di sicurezza rimasti sono risolti solo nella 7.x.
+
 ### Changed — gateway aerei: budget globale della chiave FlyItalyADSB (gateway 0.4.0)
 
 Dal 27/10/2026 la chiave FlyItalyADSB ha limiti per chiave (30 richieste/min, 300.000/mese,

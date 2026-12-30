@@ -430,7 +430,7 @@
         "gibs": {
           "title": "NASA GIBS Maps",
           "what": "Everything you see behind the data dots — Earth in true color, the Black Marble night lights, today's clouds, ice cover, aerosol AOD — comes from GIBS, NASA's public satellite imagery archive. Each layer is a daily map served as WMTS tiles, in pieces, because a full planetary image would be an impossible download.",
-          "where": "NASA GIBS (Global Imagery Browse Services) — covers VIIRS Suomi-NPP, MODIS Terra/Aqua, GOES-East/West, Black Marble, and several scientific products (temperature, AOD, snow, ice).",
+          "where": "NASA GIBS (Global Imagery Browse Services) — covers VIIRS NOAA-20, MODIS Aqua, GOES-East/West, Black Marble, and several scientific products (temperature, AOD, snow, ice).",
           "howToRead": "VIIRS true-color and MODIS products are daily, one image per zone per day. GOES GeoColor is near-real-time, refreshed every ten minutes. Black Marble is a year-long composite of night lights: no clouds, just electricity. AOD (aerosols) and other scientific products carry their own colour scales with dedicated legends.",
           "limits": "NASA tiles = excellent quality but variable latency. A «today» layer might not be ready until evening, and some products carry a one-day default delay. Cloud rendering shows what the satellite saw when it flew over: not a forecast, a few-hours-old photograph."
         },

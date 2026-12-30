@@ -71,6 +71,8 @@ interface RawCurrent {
   latitude?: number;
   longitude?: number;
   timezone?: string;
+  /** Scarto da UTC della timezone richiesta, in secondi. */
+  utc_offset_seconds?: number;
 }
 
 export function buildCurrentUrl(lat: number, lon: number): string {
@@ -88,7 +90,8 @@ export function parseCurrentResponse(input: unknown, fallbackLat = 0, fallbackLo
   const r = input as RawCurrent;
   const c = r.current;
   if (!c || !c.time) return null;
-  const observedAt = Date.parse(c.time);
+  // Con `timezone=auto` l'ora è quella locale del punto, senza fuso: va riportata a UTC.
+  const observedAt = Date.parse(`${c.time}Z`) - (r.utc_offset_seconds ?? 0) * 1000;
   if (!Number.isFinite(observedAt)) return null;
   return {
     lat: r.latitude ?? fallbackLat,
