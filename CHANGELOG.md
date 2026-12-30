@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — sfondo sopra i livelli
+
+- Cambiando sfondo, o quando GOES si aggiorna, lo sfondo non copre più incendi, neve, aerosol e gli
+  altri livelli a immagini.
+
 ### Fixed — incendi attivi senza chiave
 
 - NASA ha ritirato `MODIS_Fires_All`: gli incendi ora arrivano dal **WMS di NASA GIBS** (VIIRS

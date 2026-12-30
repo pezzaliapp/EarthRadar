@@ -63,6 +63,8 @@ export default function SatelliteTileLayer() {
       maxNativeZoom={computed.maxNativeZoom}
       maxZoom={computed.maxZoom}
       opacity={layerOpacity}
+      // Sotto agli overlay (zIndex 1): ricreato a ogni cambio, finirebbe in cima.
+      zIndex={0}
       noWrap={false}
       crossOrigin
       tileSize={256}
