@@ -45,6 +45,13 @@ upstream:
   `npm run measure` solo con conferma esplicita; test `zeroCost` su `wrangler.toml`;
 - vincolo **costo zero** documentato in `CLAUDE.md`.
 
+### Added — controlli automatici
+
+- **CI sulle pull request** (`ci.yml`): lint, test e build in parallelo prima del merge.
+- **Controllo giornaliero delle fonti** (`source-health.yml`, `npm run sources`): usa URL e parser
+  dell'app; se una fonte è guasta o ferma apre una sola issue `stato-fonti`, la aggiorna quando
+  cambia qualcosa e la chiude quando torna tutto a posto. Non consuma quota FlyItalyADSB.
+
 ## [1.3.0] — 2026-09-28
 
 ### Added — CAM: webcam pubbliche LIVE + SNAP

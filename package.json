@@ -22,6 +22,7 @@
     "icons": "node scripts/generateIcons.mjs",
     "baseline": "node scripts/generateSeismicBaseline.mjs",
     "cams": "node scripts/buildCamCatalog.mjs",
+    "sources": "node scripts/sourceHealth.mjs",
     "deploy": "git push origin main"
   },
   "dependencies": {

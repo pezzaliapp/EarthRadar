@@ -95,6 +95,14 @@ A push to `main` triggers `.github/workflows/deploy.yml`:
 2. Upload `dist/` artifact
 3. Deploy to GitHub Pages with CNAME `www.alessandropezzali.it`
 
+### Automatic checks
+
+- `ci.yml` runs lint, tests and build on every pull request.
+- `source-health.yml` checks every data source once a day and keeps a single `stato-fonti` issue
+  open while something is broken. Run it locally with `npm run sources`.
+- GitHub pauses scheduled workflows after 60 days without repository activity: re-enable it from
+  the **Actions** tab.
+
 ### Sister apps
 
 EarthRadar is part of the **PezzaliAPP** family of educational tools. The three apps cross-link via deep links:
