@@ -76,9 +76,10 @@ const tile = (template, [z, y, x]) =>
 async function buildChecks(vite) {
   /** @param {string} name */
   const service = (name) => vite.ssrLoadModule(`/src/services/${name}.ts`);
-  const [gibs, lightning, usgs, celestrak, eonet, meteo, rain, iss, camCatalog, camSources, sgp4] =
+  const [gibs, gibsLatest, lightning, usgs, celestrak, eonet, meteo, rain, iss, camCatalog, camSources, sgp4] =
     await Promise.all([
       service('gibsLayers'),
+      service('gibsLatest'),
       service('lightningGibs'),
       service('usgsQuakesApi'),
       service('celestrakApi'),
@@ -217,16 +218,17 @@ async function buildChecks(vite) {
   ];
 
   for (const layer of gibs.GIBS_LAYERS) {
-    // Passo indietro di un'immagine: 1 h per i layer in tempo reale, 1 giorno per gli altri.
-    const step = layer.isRealTime ? HOUR : DAY;
     /** @param {Date} at */
     const error = (at) => imageError(tile(gibs.gibsTileUrl(layer, at), [2, 1, 1]));
     checks.push({
       id: layer.id,
       name: `NASA GIBS — ${layer.name.it}`,
       run: async () => {
+        if (layer.isRealTime) {
+          return freshness(Date.parse(await gibsLatest.findLatestGibsTime(layer, now)), 3 * HOUR, now.getTime());
+        }
         const current = await error(now);
-        return tileStatus(current, current && (await error(new Date(now.getTime() - step))));
+        return tileStatus(current, current && (await error(new Date(now.getTime() - DAY))));
       },
     });
   }

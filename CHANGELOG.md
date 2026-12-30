@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — GOES live spesso vuoto
+
+- Lo sfondo GOES GeoColor usa l'**ultima immagine davvero pubblicata** da NASA GIBS (elenco orari
+  WMTS), invece di stimarne l'orario; si aggiorna da solo quando ne esce una nuova.
+
 ### Fixed — sfondi NASA, satelliti e orario meteo
 
 - **Mappa 2D senza sfondo**: VIIRS Suomi NPP e MODIS Terra non pubblicano più immagini recenti su

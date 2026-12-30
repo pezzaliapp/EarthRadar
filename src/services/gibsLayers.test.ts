@@ -42,9 +42,9 @@ describe('gibsLayers', () => {
   });
 
   it('rounds real-time time DOWN to step boundary with safety lag', () => {
-    const goes = GIBS_BY_ID.gibs_clouds_geocolor; // step=10min, lag=20min
-    // NOW = 17:34:21Z, lag 20min → 17:14:21Z, rounded down to 10min boundary → 17:10:00Z
-    expect(gibsTimeFor(goes, NOW)).toBe('2026-05-03T17:10:00Z');
+    const goes = GIBS_BY_ID.gibs_clouds_geocolor; // step=10min, lag=60min
+    // NOW = 17:34:21Z, lag 60min → 16:34:21Z, rounded down to 10min boundary → 16:30:00Z
+    expect(gibsTimeFor(goes, NOW)).toBe('2026-05-03T16:30:00Z');
   });
 
   it('builds a tile url with the computed time substituted', () => {
@@ -58,7 +58,7 @@ describe('gibsLayers', () => {
   it('builds a real-time url with ISO timestamp substituted', () => {
     const goes = GIBS_BY_ID.gibs_clouds_geocolor;
     const url = gibsTileUrl(goes, NOW);
-    expect(url).toContain('/2026-05-03T17:10:00Z/');
+    expect(url).toContain('/2026-05-03T16:30:00Z/');
   });
 
   it('every overlay layer produces a well-formed tile URL with epsg3857 + tile coords', () => {
