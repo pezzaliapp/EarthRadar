@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { camStatus, decideIssue, freshness, renderReport, sample, tileStatus } from './sourceHealthCore.mjs';
+import { camStatus, celestrakUnreachable, decideIssue, freshness, renderReport, sample, tileStatus } from './sourceHealthCore.mjs';
 
 const NOW = Date.parse('2026-12-30T14:23:00Z');
 const HOUR = 3_600_000;
@@ -30,6 +30,11 @@ describe('sourceHealthCore — esiti', () => {
       status: 'fail',
       detail: '0 webcam su 2 attive (HTTP 503)',
     });
+  });
+
+  it('non scambia per guasto un blocco di CelesTrak verso i server cloud', () => {
+    expect(celestrakUnreachable('connessione fallita').status).toBe('warn');
+    expect(celestrakUnreachable('HTTP 500').status).toBe('fail');
   });
 
   it('mette i guasti in cima al riepilogo', () => {

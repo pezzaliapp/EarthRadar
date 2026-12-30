@@ -75,6 +75,19 @@ export function camStatus(errors) {
   return { status: up < errors.length / 4 ? 'warn' : 'ok', detail };
 }
 
+/**
+ * CelesTrak rifiuta a intermittenza gli indirizzi dei server cloud (visto dai
+ * runner GitHub): da qui non si distingue un blocco da un guasto, quindi è un
+ * avviso. Gli altri errori HTTP restano guasti.
+ * @param {string} error
+ * @returns {{ status: Status, detail: string }}
+ */
+export function celestrakUnreachable(error) {
+  return ['connessione fallita', 'nessuna risposta', 'HTTP 403'].includes(error)
+    ? { status: 'warn', detail: `non raggiungibile dal server del controllo (${error})` }
+    : { status: 'fail', detail: error };
+}
+
 /** @param {readonly Result[]} results */
 export function failedIds(results) {
   return results

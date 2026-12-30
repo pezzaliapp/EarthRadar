@@ -15,7 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { createServer } from 'vite';
-import { camStatus, decideIssue, freshness, renderReport, sample, tileStatus } from './sourceHealthCore.mjs';
+import { camStatus, celestrakUnreachable, decideIssue, freshness, renderReport, sample, tileStatus } from './sourceHealthCore.mjs';
 
 /** @typedef {import('./sourceHealthCore.mjs').Result} Result */
 /** @typedef {Pick<Result, 'status' | 'detail'>} Outcome */
@@ -130,7 +130,12 @@ async function buildChecks(vite) {
       id: 'celestrak',
       name: 'Satelliti CelesTrak',
       run: async () => {
-        const json = await getJson('https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json');
+        let json;
+        try {
+          json = await getJson('https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json');
+        } catch (err) {
+          return celestrakUnreachable(err instanceof Error ? err.message : String(err));
+        }
         const total = Array.isArray(json) ? json.length : 0;
         if (total === 0) return { status: 'fail', detail: 'nessun satellite ricevuto' };
         const shown = celestrak
