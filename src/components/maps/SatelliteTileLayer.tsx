@@ -2,8 +2,8 @@ import { useMemo, useRef } from 'react';
 import { TileLayer } from 'react-leaflet';
 import type L from 'leaflet';
 import { useLayersStore } from '@/store/layersStore';
-import { useGibsTime } from '@/hooks/useGibsTime';
-import { GIBS_BY_ID, gibsTileUrlAt } from '@/services/gibsLayers';
+import { GIBS_BY_ID, gibsTileUrl } from '@/services/gibsLayers';
+import GoesBaseLayer from './GoesBaseLayer';
 
 const OSM_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
@@ -13,14 +13,14 @@ const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenS
  *  - 'osm'                → OpenStreetMap standard
  *  - 'gibs_*'             → tile NASA GIBS WMTS REST
  *
- * Il `key` cambia con id+date così Leaflet ricarica i tile quando cambia layer
- * o quando per il layer real-time esce un'immagine più recente.
+ * GOES (tempo reale, copertura parziale) ha un componente dedicato.
+ *
+ * Il `key` cambia con il layer, così Leaflet ricarica i tile.
  */
 export default function SatelliteTileLayer() {
   const baseLayer = useLayersStore((s) => s.baseLayer);
   const layerOpacity = useLayersStore((s) => s.overlays[baseLayer]?.opacity ?? 1);
   const ref = useRef<L.TileLayer>(null);
-  const time = useGibsTime(GIBS_BY_ID[baseLayer]);
 
   const computed = useMemo(() => {
     if (baseLayer === 'osm') {
@@ -42,17 +42,16 @@ export default function SatelliteTileLayer() {
         key: 'osm-fallback',
       };
     }
-    if (!time) return null; // ultima immagine non ancora nota
     return {
-      url: gibsTileUrlAt(def, time),
+      url: gibsTileUrl(def),
       attribution: def.attribution,
       maxNativeZoom: def.maxZoom,
       maxZoom: 9,
-      key: `${def.id}:${time}`,
+      key: def.id,
     };
-  }, [baseLayer, time]);
+  }, [baseLayer]);
 
-  if (!computed) return null;
+  if (baseLayer === 'gibs_clouds_geocolor') return <GoesBaseLayer opacity={layerOpacity} />;
 
   return (
     <TileLayer

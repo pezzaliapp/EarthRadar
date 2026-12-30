@@ -56,6 +56,7 @@
     "viirs": "VIIRS",
     "blackMarble": "Black Marble",
     "geoColor": "GOES live",
+    "geoColorHint": "Live clouds over the Americas and the Atlantic. Elsewhere, Europe included, you see yesterday’s VIIRS image.",
     "osm": "OSM",
     "gibsAttribution": "Active GIBS overlays",
     "gibsOverlaysWarning": "{{count}} GIBS overlays active: more tiles fetched on every pan."

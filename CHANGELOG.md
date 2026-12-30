@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — GOES live senza zone vuote
+
+- Dove GOES-East non arriva (Europa compresa) si vede lo sfondo **VIIRS del giorno prima**, con una
+  nota nel pannello dei layer.
+
 ### Fixed — sfondo sopra i livelli
 
 - Cambiando sfondo, o quando GOES si aggiorna, lo sfondo non copre più incendi, neve, aerosol e gli
