@@ -4,7 +4,7 @@ import { activeGibsOverlays } from '@/services/gibsLayers';
 
 /**
  * Chip floating in basso a sinistra che mostra le sigle degli overlay GIBS
- * correntemente attivi, es. "AIRS · MODIS Fires · MUR Sea Ice — NASA GIBS".
+ * correntemente attivi, es. "AIRS · VIIRS Fires · MUR Sea Ice — NASA GIBS".
  *
  * Visibile solo quando almeno un overlay è attivo. Il built-in attribution di
  * Leaflet vive in basso a destra: lo lasciamo per i layer di terze parti

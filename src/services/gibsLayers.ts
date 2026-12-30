@@ -19,7 +19,7 @@ export interface GibsLayer {
   id: string;
   name: { it: string; en: string };
   description: { it: string; en: string };
-  /** URL template con `{date}` come placeholder. */
+  /** URL template con `{date}` come placeholder (e `{bbox}` per il WMS, vedi `GIBS_WMS_OPTIONS`). */
   url: string;
   attribution: string;
   /** Max zoom raggiungibile dal server. */
@@ -135,15 +135,16 @@ export const GIBS_LAYERS: GibsLayer[] = [
   },
   {
     id: 'gibs_fires',
-    name: { it: 'Incendi attivi (MODIS)', en: 'Active fires (MODIS)' },
+    name: { it: 'Incendi attivi (VIIRS)', en: 'Active fires (VIIRS)' },
     description: {
-      it: 'Incendi attivi ultimi 1 giorno da MODIS Terra+Aqua. Fallback FIRMS senza key.',
-      en: 'Active fires last 1 day from MODIS Terra+Aqua. FIRMS fallback without API key.',
+      it: 'Punti di calore di ieri e oggi da VIIRS NOAA-20: incendi, ma anche impianti industriali e vulcani.',
+      en: 'Heat detections from yesterday and today by VIIRS NOAA-20: fires, but also industrial sites and volcanoes.',
     },
-    url: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Fires_All/default/${TIME}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png`,
+    // GIBS pubblica gli incendi solo come vettori: il WMS li disegna in PNG.
+    url: `https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_NOAA20_Thermal_Anomalies_375m_All&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&TIME=${TIME}&BBOX={bbox}`,
     attribution: GIBS_ATTR,
     maxZoom: 9,
-    matrixSet: 'GoogleMapsCompatible_Level9',
+    matrixSet: 'EPSG:3857',
     format: 'png',
     category: 'overlay',
   },
@@ -223,6 +224,25 @@ export function gibsTileUrlAt(layer: GibsLayer, time: string): string {
   return layer.url.replace('{date}', time);
 }
 
+/** Metà lato del mondo in EPSG:3857, in metri. */
+const WORLD_HALF_M = 20037508.342789244;
+
+/** Riquadro EPSG:3857 di un tile, nel formato BBOX del WMS. */
+export function tileBbox({ x, y, z }: { x: number; y: number; z: number }): string {
+  const size = (2 * WORLD_HALF_M) / 2 ** z;
+  const west = x * size - WORLD_HALF_M;
+  const north = WORLD_HALF_M - y * size;
+  return [west, north - size, west + size, north].map((v) => v.toFixed(2)).join(',');
+}
+
+/** Opzioni TileLayer per i template WMS: Leaflet riempie `{bbox}` chiamando la funzione. */
+export const GIBS_WMS_OPTIONS = { bbox: tileBbox };
+
+/** Giorni (UTC) da mostrare per gli incendi: ieri, completo, e oggi, parziale. */
+export function gibsFireDays(now: Date = new Date()): string[] {
+  return [gibsTimeFor(GIBS_BY_ID.gibs_fires, now), formatDateOnly(now)];
+}
+
 /** Layer raggruppati per categoria, comodi per la UI del LayerPanel. */
 export const GIBS_BASE_LAYERS = GIBS_LAYERS.filter((l) => l.category === 'base');
 export const GIBS_OVERLAY_LAYERS = GIBS_LAYERS.filter((l) => l.category === 'overlay');
@@ -265,7 +285,7 @@ function shortLabelFor(id: string): string {
     case 'gibs_aerosol':
       return 'MODIS AOD';
     case 'gibs_fires':
-      return 'MODIS Fires';
+      return 'VIIRS Fires';
     case 'gibs_snow':
       return 'VIIRS Snow';
     case 'gibs_seaice':

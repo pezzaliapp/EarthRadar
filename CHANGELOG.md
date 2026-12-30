@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — incendi attivi senza chiave
+
+- NASA ha ritirato `MODIS_Fires_All`: gli incendi ora arrivano dal **WMS di NASA GIBS** (VIIRS
+  NOAA-20, senza chiave), con i punti di calore di ieri e di oggi sulla mappa 2D.
+
 ### Fixed — GOES live spesso vuoto
 
 - Lo sfondo GOES GeoColor usa l'**ultima immagine davvero pubblicata** da NASA GIBS (elenco orari

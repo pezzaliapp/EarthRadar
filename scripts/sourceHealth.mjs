@@ -219,7 +219,10 @@ async function buildChecks(vite) {
 
   for (const layer of gibs.GIBS_LAYERS) {
     /** @param {Date} at */
-    const error = (at) => imageError(tile(gibs.gibsTileUrl(layer, at), [2, 1, 1]));
+    const error = (at) => {
+      const url = gibs.gibsTileUrl(layer, at).replace('{bbox}', gibs.tileBbox({ z: 2, y: 1, x: 1 }));
+      return imageError(tile(url, [2, 1, 1]));
+    };
     checks.push({
       id: layer.id,
       name: `NASA GIBS — ${layer.name.it}`,

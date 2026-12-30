@@ -1,36 +1,39 @@
+import { useEffect, useState } from 'react';
 import { TileLayer } from 'react-leaflet';
-import { useLayersStore } from '@/store/layersStore';
-import { firmsMapKey } from '@/services/firmsApi';
-import { GIBS_BY_ID, gibsTileUrl } from '@/services/gibsLayers';
+import { GIBS_BY_ID, GIBS_WMS_OPTIONS, gibsFireDays, gibsTileUrlAt } from '@/services/gibsLayers';
+
+const REFRESH_MS = 30 * 60 * 1000; // = cache del service worker per il WMS
 
 /**
- * Overlay GIBS Active Fires (MODIS_Fires_All) come fallback automatico quando
- * `VITE_FIRMS_MAP_KEY` non è configurata. È il caso "default" out-of-the-box:
- * l'utente vede comunque dove brucia il mondo, anche se non in NRT.
+ * Incendi attivi NASA GIBS (VIIRS NOAA-20), senza chiave: punti rossi disegnati
+ * dal servizio WMS. Mostra ieri (completo) e oggi (si riempie durante la
+ * giornata), ricaricati ogni 30 minuti.
  *
- * Renderizzato solo quando:
- *   - il layer "firms" è attivo
- *   - la map key FIRMS è assente
- *
- * Quando la key c'è, FireLayer disegna gli hotspot real-time a 375 m e questo
- * overlay sparisce (no doppia visualizzazione).
+ * Usato sia dal layer "Incendi" quando `VITE_FIRMS_MAP_KEY` manca, sia
+ * dall'overlay `gibs_fires`.
  */
-export default function GibsFiresOverlay() {
-  const enabled = useLayersStore((s) => s.overlays.firms?.enabled ?? false);
-  const opacity = useLayersStore((s) => s.overlays.firms?.opacity ?? 1);
-  const layer = GIBS_BY_ID['gibs_fires'];
-  if (!enabled) return null;
-  if (firmsMapKey() !== null) return null; // key c'è → FireLayer si occupa di tutto
-  if (!layer) return null;
-  const url = gibsTileUrl(layer);
+export default function GibsFiresOverlay({ opacity }: { opacity: number }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const layer = GIBS_BY_ID.gibs_fires;
   return (
-    <TileLayer
-      url={url}
-      attribution={layer.attribution}
-      opacity={opacity * 0.85}
-      maxNativeZoom={layer.maxZoom}
-      maxZoom={9}
-      crossOrigin
-    />
+    <>
+      {gibsFireDays(new Date(now)).map((day) => (
+        <TileLayer
+          key={`${day}:${now}`}
+          url={gibsTileUrlAt(layer, day)}
+          attribution={layer.attribution}
+          opacity={opacity}
+          maxZoom={layer.maxZoom}
+          crossOrigin
+          {...GIBS_WMS_OPTIONS}
+        />
+      ))}
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import L from 'leaflet';
 import { describe, expect, it } from 'vitest';
 import {
   GIBS_BASE_LAYERS,
@@ -5,9 +6,12 @@ import {
   GIBS_LAYERS,
   GIBS_OVERLAY_LAYERS,
   GIBS_OVERLAY_WARN_THRESHOLD,
+  GIBS_WMS_OPTIONS,
   activeGibsOverlays,
+  gibsFireDays,
   gibsTileUrl,
   gibsTimeFor,
+  tileBbox,
 } from './gibsLayers';
 
 const NOW = new Date('2026-05-03T17:34:21Z');
@@ -62,7 +66,7 @@ describe('gibsLayers', () => {
   });
 
   it('every overlay layer produces a well-formed tile URL with epsg3857 + tile coords', () => {
-    for (const layer of GIBS_OVERLAY_LAYERS) {
+    for (const layer of GIBS_OVERLAY_LAYERS.filter((l) => l.id !== 'gibs_fires')) {
       const url = gibsTileUrl(layer, NOW);
       expect(url).not.toContain('{date}');
       expect(url.startsWith('https://gibs.earthdata.nasa.gov/wmts/epsg3857/')).toBe(true);
@@ -85,7 +89,6 @@ describe('gibsLayers', () => {
   it.each([
     ['gibs_temperature', 'AIRS_L2_Surface_Air_Temperature_Day'],
     ['gibs_aerosol', 'MODIS_Combined_Value_Added_AOD'],
-    ['gibs_fires', 'MODIS_Fires_All'],
     ['gibs_snow', 'VIIRS_NOAA20_NDSI_Snow_Cover'],
     ['gibs_seaice', 'GHRSST_L4_MUR_Sea_Ice_Concentration'],
   ])('overlay %s targets the WMTS layer %s', (id, wmtsName) => {
@@ -98,6 +101,25 @@ describe('gibsLayers', () => {
     ['gibs_modis_truecolor', 'MODIS_Aqua_CorrectedReflectance_TrueColor'],
   ])('base %s targets the WMTS layer %s', (id, wmtsName) => {
     expect(GIBS_BY_ID[id].url).toContain(`/${wmtsName}/`);
+  });
+
+  it('fires use the WMS, with the bbox filled in by Leaflet', () => {
+    const template = gibsTileUrl(GIBS_BY_ID.gibs_fires, NOW);
+    const url = new URL(L.Util.template(template, { x: 1, y: 0, z: 1, ...GIBS_WMS_OPTIONS }));
+    expect(url.pathname).toBe('/wms/epsg3857/best/wms.cgi');
+    expect(url.searchParams.get('LAYERS')).toBe('VIIRS_NOAA20_Thermal_Anomalies_375m_All');
+    expect(url.searchParams.get('TIME')).toBe('2026-05-02');
+    expect(url.searchParams.get('BBOX')).toBe('0.00,0.00,20037508.34,20037508.34');
+  });
+
+  it('tileBbox covers the whole world at zoom 0', () => {
+    expect(tileBbox({ x: 0, y: 0, z: 0 })).toBe(
+      '-20037508.34,-20037508.34,20037508.34,20037508.34',
+    );
+  });
+
+  it('fires show yesterday and today (UTC)', () => {
+    expect(gibsFireDays(NOW)).toEqual(['2026-05-02', '2026-05-03']);
   });
 
   it('all GIBS overlay layers are daily (no isRealTime)', () => {
