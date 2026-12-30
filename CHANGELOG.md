@@ -9,13 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added — controlli automatici
-
-- **CI sulle pull request** (`ci.yml`): lint, test e build in parallelo prima del merge.
-- **Controllo giornaliero delle fonti** (`source-health.yml`, `npm run sources`): usa URL e parser
-  dell'app; se una fonte è guasta o ferma apre una sola issue `stato-fonti`, la aggiorna quando
-  cambia qualcosa e la chiude quando torna tutto a posto. Non consuma quota FlyItalyADSB.
-
 ### Changed — gateway aerei: budget globale della chiave FlyItalyADSB (gateway 0.4.0)
 
 Dal 27/10/2026 la chiave FlyItalyADSB ha limiti per chiave (30 richieste/min, 300.000/mese,
@@ -38,6 +31,13 @@ upstream:
 - quota reale protetta: test con rete bloccata, `npm run dev` contro un provider finto,
   `npm run measure` solo con conferma esplicita; test `zeroCost` su `wrangler.toml`;
 - vincolo **costo zero** documentato in `CLAUDE.md`.
+
+### Added — controlli automatici
+
+- **CI sulle pull request** (`ci.yml`): lint, test e build in parallelo prima del merge.
+- **Controllo giornaliero delle fonti** (`source-health.yml`, `npm run sources`): usa URL e parser
+  dell'app; se una fonte è guasta o ferma apre una sola issue `stato-fonti`, la aggiorna quando
+  cambia qualcosa e la chiude quando torna tutto a posto. Non consuma quota FlyItalyADSB.
 
 ## [1.3.0] — 2026-09-28
 
