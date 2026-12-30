@@ -101,7 +101,8 @@ export const GIBS_LAYERS: GibsLayer[] = [
     category: 'base',
     isRealTime: true,
     realTimeStepMin: 10,
-    realTimeLagMin: 20,
+    // Solo stima di riserva: l'orario vero arriva da `gibsLatest.ts`.
+    realTimeLagMin: 60,
   },
   // --- OVERLAY LAYERS (semitrasparenti, stackabili) ---
   {
@@ -214,7 +215,12 @@ export function gibsTimeFor(layer: GibsLayer, now: Date = new Date()): string {
 
 /** URL del tile pronto da passare a TileLayer di Leaflet. */
 export function gibsTileUrl(layer: GibsLayer, now: Date = new Date()): string {
-  return layer.url.replace('{date}', gibsTimeFor(layer, now));
+  return gibsTileUrlAt(layer, gibsTimeFor(layer, now));
+}
+
+/** Come `gibsTileUrl`, per un orario già noto (vedi `gibsLatest.ts`). */
+export function gibsTileUrlAt(layer: GibsLayer, time: string): string {
+  return layer.url.replace('{date}', time);
 }
 
 /** Layer raggruppati per categoria, comodi per la UI del LayerPanel. */
