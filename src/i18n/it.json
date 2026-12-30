@@ -430,7 +430,7 @@
         "gibs": {
           "title": "Mappe NASA GIBS",
           "what": "Tutto quello che vedete dietro i puntini dei dati — la Terra in true color, le luci notturne di Black Marble, le nuvole di oggi, la copertura di ghiaccio, l'AOD degli aerosol — viene da GIBS, l'archivio di immagini satellitari pubbliche della NASA. Ogni layer è una mappa quotidiana servita come tile WMTS, cioè a piastrelle, perché un'immagine intera del pianeta sarebbe un download impossibile.",
-          "where": "NASA GIBS (Global Imagery Browse Services) — copre VIIRS Suomi-NPP, MODIS Terra/Aqua, GOES-East/West, Black Marble, e diversi prodotti scientifici (temperatura, AOD, neve, ghiaccio).",
+          "where": "NASA GIBS (Global Imagery Browse Services) — copre VIIRS NOAA-20, MODIS Aqua, GOES-East/West, Black Marble, e diversi prodotti scientifici (temperatura, AOD, neve, ghiaccio).",
           "howToRead": "I prodotti VIIRS true-color e MODIS sono giornalieri, un'immagine al giorno per zona. GeoColor di GOES è quasi-real-time, aggiornata ogni dieci minuti. Black Marble è una composizione delle luci notturne dell'anno: niente nuvole, solo elettricità. AOD (aerosol) e gli altri prodotti scientifici hanno scale di colore proprie con leggende dedicate.",
           "limits": "Tile NASA = qualità eccellente ma latenza variabile. Un layer «oggi» potrebbe ancora non essere pronto fino a sera, e alcuni prodotti hanno un giorno di ritardo per default. Il rendering delle nuvole è quello che ha visto il satellite quando è passato sopra: non è una previsione, è una fotografia di qualche ora fa."
         },

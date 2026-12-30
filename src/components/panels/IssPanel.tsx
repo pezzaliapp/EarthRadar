@@ -11,6 +11,7 @@ import {
 } from '@/lib/passPredictor';
 import { buildIcs, downloadIcs } from '@/lib/icsExporter';
 import { cubeSatTleLink } from '@/lib/deepLinkBuilder';
+import { parseGpEpoch } from '@/lib/sgp4Lite';
 import { buildShareUrl } from '@/lib/buildShareUrl';
 import ShareButton from '@/components/common/ShareButton';
 
@@ -91,7 +92,7 @@ export default function IssPanel() {
   if (!enabled) return null;
 
   const tleAgeHours = iss?.gp?.EPOCH
-    ? (Date.now() - Date.parse(iss.gp.EPOCH)) / 3_600_000
+    ? (Date.now() - parseGpEpoch(iss.gp.EPOCH).getTime()) / 3_600_000
     : null;
 
   return (

@@ -128,6 +128,28 @@ export function parseGpRecord(gp: GpRecord): TleSet | null {
   };
 }
 
+/**
+ * CelesTrak pubblica EPOCH in UTC ma senza suffisso `Z`: `new Date()` lo
+ * leggerebbe come ora locale, spostando l'orbita di 1–2 ore in Italia.
+ */
+export function parseGpEpoch(epoch: string): Date {
+  return new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(epoch) ? epoch : `${epoch}Z`);
+}
+
+/** Lettere Alpha-5: A=10 … Z=33, senza I e O (confondibili con 1 e 0). */
+const ALPHA5 = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+/**
+ * Numero di catalogo nel campo TLE da 5 colonne. Oltre 99999 usa Alpha-5
+ * (100057 → "A0057"). Oltre 339999 il formato non può rappresentarlo: "00000",
+ * perché per SGP4 è solo un'etichetta (l'id vero resta in `NORAD_CAT_ID`).
+ */
+export function tleCatalogNumber(norad: number): string {
+  if (norad <= 99_999) return pad(norad, 5).replace(/ /g, '0');
+  const letter = ALPHA5[Math.floor(norad / 10_000) - 10];
+  return letter ? `${letter}${String(norad % 10_000).padStart(4, '0')}` : '00000';
+}
+
 function pad(n: number, len: number, dec = 0): string {
   if (dec > 0) return n.toFixed(dec).padStart(len, ' ');
   return Math.trunc(n).toString().padStart(len, ' ');
@@ -136,10 +158,10 @@ function pad(n: number, len: number, dec = 0): string {
 function buildTleLine1(gp: GpRecord): string | null {
   // Esempio canonico (campi a colonna fissa):
   // 1 25544U 98067A   24268.50000000  .00012345  00000-0  22345-3 0  9991
-  const norad = gp.NORAD_CAT_ID!;
+  const norad = tleCatalogNumber(Number(gp.NORAD_CAT_ID));
   const cls = gp.CLASSIFICATION_TYPE ?? 'U';
-  const intl = (gp.OBJECT_ID ?? '').replace(/-/g, '').padEnd(8, ' ').slice(0, 8);
-  const epoch = gp.EPOCH ? new Date(gp.EPOCH) : null;
+  const intl = (gp.OBJECT_ID ?? '').replace(/^\d{2}(?=\d{2}-)/, '').replace(/-/g, '').padEnd(8, ' ').slice(0, 8);
+  const epoch = gp.EPOCH ? parseGpEpoch(gp.EPOCH) : null;
   if (!epoch || Number.isNaN(epoch.getTime())) return null;
   const yy = epoch.getUTCFullYear() % 100;
   const startOfYear = Date.UTC(epoch.getUTCFullYear(), 0, 1);
@@ -152,7 +174,7 @@ function buildTleLine1(gp: GpRecord): string | null {
   const elset = (gp.ELEMENT_SET_NO ?? 999).toString().padStart(4, ' ');
   // costruzione colonna-by-colonna (lo standard ha 69 char + checksum)
   const body =
-    `1 ${pad(norad, 5).replace(/ /g, '0')}${cls} ${intl} ${epochStr} ${mmDot} ${mmDdot} ${bstar} ${ephem} ${elset}`.padEnd(
+    `1 ${norad}${cls} ${intl} ${epochStr} ${mmDot} ${mmDdot} ${bstar} ${ephem} ${elset}`.padEnd(
       68,
       ' ',
     );
@@ -160,7 +182,7 @@ function buildTleLine1(gp: GpRecord): string | null {
 }
 
 function buildTleLine2(gp: GpRecord): string | null {
-  const norad = gp.NORAD_CAT_ID!;
+  const norad = tleCatalogNumber(Number(gp.NORAD_CAT_ID));
   const inc = gp.INCLINATION!.toFixed(4).padStart(8, ' ');
   const raan = gp.RA_OF_ASC_NODE!.toFixed(4).padStart(8, ' ');
   // ECCENTRICITY without leading 0., 7 chars (es: "0.0001234" → "0001234")
@@ -170,7 +192,7 @@ function buildTleLine2(gp: GpRecord): string | null {
   const mm = gp.MEAN_MOTION!.toFixed(8).padStart(11, ' ');
   const rev = (gp.REV_AT_EPOCH ?? 0).toString().padStart(5, ' ');
   const body =
-    `2 ${pad(norad, 5).replace(/ /g, '0')} ${inc} ${raan} ${ecc} ${argp} ${m} ${mm}${rev}`.padEnd(
+    `2 ${norad} ${inc} ${raan} ${ecc} ${argp} ${m} ${mm}${rev}`.padEnd(
       68,
       ' ',
     );
@@ -188,10 +210,16 @@ function formatTleExpAssumed(v: number): string {
   if (v === 0) return ' 00000-0';
   const sign = v < 0 ? '-' : ' ';
   const abs = Math.abs(v);
-  const exp = Math.floor(Math.log10(abs));
-  const mantissa = Math.round(abs / Math.pow(10, exp - 4)); // 5-digit mantissa
-  const expSign = exp - 1 >= 0 ? '+' : '-';
-  return `${sign}${mantissa.toString().padStart(5, '0')}${expSign}${Math.abs(exp - 1)}`;
+  // Il TLE sottintende "0." davanti alla mantissa: 0.00017180 = 0.17180e-3 → "17180-3".
+  let exp = Math.floor(Math.log10(abs)) + 1;
+  let mantissa = Math.round(abs / Math.pow(10, exp - 5));
+  if (mantissa === 100_000) {
+    mantissa = 10_000;
+    exp += 1;
+  }
+  if (exp < -9) return ' 00000-0'; // sotto la precisione del campo (1 cifra di esponente)
+  const expSign = exp >= 0 ? '+' : '-';
+  return `${sign}${mantissa.toString().padStart(5, '0')}${expSign}${Math.abs(exp)}`;
 }
 
 function computeChecksum(line: string): string {
@@ -329,7 +357,7 @@ export function orbitalElements(sat: Satrec, gp?: GpRecord): OrbitalElements {
 
   let epoch: Date;
   if (gp?.EPOCH) {
-    epoch = new Date(gp.EPOCH);
+    epoch = parseGpEpoch(gp.EPOCH);
   } else {
     // Ricostruisce dall'epoch nel satrec (anno/dayOfYear)
     const yy = sat.epochyr;

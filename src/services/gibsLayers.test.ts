@@ -84,13 +84,20 @@ describe('gibsLayers', () => {
 
   it.each([
     ['gibs_temperature', 'AIRS_L2_Surface_Air_Temperature_Day'],
-    ['gibs_aerosol', 'MODIS_Combined_Value-Added_AOD'],
+    ['gibs_aerosol', 'MODIS_Combined_Value_Added_AOD'],
     ['gibs_fires', 'MODIS_Fires_All'],
-    ['gibs_snow', 'MODIS_Terra_Snow_Cover'],
-    ['gibs_seaice', 'AMSR2_Sea_Ice_Concentration_12km'],
+    ['gibs_snow', 'VIIRS_NOAA20_NDSI_Snow_Cover'],
+    ['gibs_seaice', 'GHRSST_L4_MUR_Sea_Ice_Concentration'],
   ])('overlay %s targets the WMTS layer %s', (id, wmtsName) => {
     const layer = GIBS_BY_ID[id];
     expect(layer.url).toContain(`/${wmtsName}/`);
+  });
+
+  it.each([
+    ['gibs_viirs_truecolor', 'VIIRS_NOAA20_CorrectedReflectance_TrueColor'],
+    ['gibs_modis_truecolor', 'MODIS_Aqua_CorrectedReflectance_TrueColor'],
+  ])('base %s targets the WMTS layer %s', (id, wmtsName) => {
+    expect(GIBS_BY_ID[id].url).toContain(`/${wmtsName}/`);
   });
 
   it('all GIBS overlay layers are daily (no isRealTime)', () => {
@@ -148,6 +155,6 @@ describe('activeGibsOverlays + warn threshold', () => {
       gibs_seaice: { enabled: true },
     });
     const labels = out.map((a) => a.shortLabel).sort();
-    expect(labels).toEqual(['AIRS', 'AMSR2 Sea Ice', 'MODIS AOD']);
+    expect(labels).toEqual(['AIRS', 'MODIS AOD', 'MUR Sea Ice']);
   });
 });
