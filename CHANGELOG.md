@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — pagine interne aperte direttamente
+
+- Anomalia, Educa, Radar e Info rispondono **200** invece di 404: la build pubblica un file per
+  ogni pagina. Il redirect di `404.html` resta per gli indirizzi sconosciuti.
+
 ### Fixed — il layer fulmini non copre più la mappa di nero
 
 - Le zone senza dati, nere nelle immagini NASA, ora sono **trasparenti**: sotto si vedono la mappa
