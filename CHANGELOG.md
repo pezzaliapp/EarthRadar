@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — pulsanti +/− sopra il pannello RainViewer
+
+- I pulsanti dello zoom sono **in alto a destra** e non coprono più il pannello del radar pioggia;
+  sui telefoni stanno sotto il pulsante dei layer e dietro la scheda delle webcam.
+
 ### Added — titoli e anteprime dei link
 
 - Ogni pagina ha **titolo e descrizione** propri (IT/EN nella scheda del browser, italiano nelle
