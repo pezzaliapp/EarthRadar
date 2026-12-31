@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — webcam dell'Iowa di nuovo visibili
+
+- L'Iowa DOT ha spostato i video su `video.iowadot.gov`: l'app usa i **nuovi indirizzi ufficiali** e
+  l'elenco è rigenerato con le 618 webcam che rispondono (prima 658, in gran parte mute).
+
 ### Fixed — pulsanti +/− sopra il pannello RainViewer
 
 - I pulsanti dello zoom sono **in alto a destra** e non coprono più il pannello del radar pioggia;

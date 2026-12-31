@@ -247,7 +247,7 @@ export default defineConfig({
             },
           },
           // CAM: immagini e poster delle fonti ufficiali MAI nella cache PWA.
-          // Gli stream video LIVE (wzmedia.dot.ca.gov, videoN.iowadot.gov:8888)
+          // Gli stream video LIVE (wzmedia.dot.ca.gov, video.iowadot.gov)
           // non hanno alcuna route: il Service Worker non li tocca né li salva.
           {
             urlPattern:

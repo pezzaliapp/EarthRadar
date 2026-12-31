@@ -37,8 +37,6 @@ export interface CamSource {
   type: CamType;
   /** Host ufficiali consentiti (immagini/poster/stream), con porta se non standard. */
   hosts: readonly string[];
-  /** Host ammessi per pattern (es. server video numerati). */
-  hostPatterns?: readonly RegExp[];
   /** Pattern dell'id: se non combacia, nessun URL viene costruito. */
   idPattern: RegExp;
   /** Pattern del riferimento poster (fonti LIVE con poster separato). */
@@ -183,18 +181,14 @@ export const CAM_SOURCES: Readonly<Record<CamSourceId, CamSource>> = {
     label: 'Iowa DOT — Iowa Department of Transportation',
     region: { it: 'Iowa, USA', en: 'Iowa, USA' },
     type: 'live',
-    hosts: ['atmsqf.iowadot.gov'],
-    hostPatterns: [/^video\d{1,2}\.iowadot\.gov:8888$/],
-    // id = stream "<n>/<area>/<camera>" (VideoURL su videoN.iowadot.gov:8888)
-    idPattern: /^\d{1,2}\/[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,60}$/i,
+    hosts: ['video.iowadot.gov', 'atmsqf.iowadot.gov'],
+    // id = stream "<area>/<camera>" (VideoURL su video.iowadot.gov/hls)
+    idPattern: /^[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,60}$/i,
     posterPattern: /^snapshots\/public\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]*){1,3}\.jpe?g$/i,
     imageUrl: (_id, poster) => `https://atmsqf.iowadot.gov/${poster}`,
     stream: {
-      pattern: /^\d{1,2}\/[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,60}$/i,
-      url: (ref) => {
-        const [n, ...rest] = ref.split('/');
-        return `https://video${n}.iowadot.gov:8888/${rest.join('/')}/playlist.m3u8`;
-      },
+      pattern: /^[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,60}$/i,
+      url: (ref) => `https://video.iowadot.gov/hls/${ref}/playlist.m3u8`,
     },
     refreshMs: 10 * 60_000,
     updateEvery: { it: 'video continuo', en: 'continuous video' },
@@ -250,10 +244,6 @@ export const CAM_ALLOWED_HOSTS: ReadonlySet<string> = new Set([
   ]),
 ]);
 
-const CAM_ALLOWED_HOST_PATTERNS: readonly RegExp[] = CAM_SOURCE_IDS.flatMap(
-  (s) => CAM_SOURCES[s].hostPatterns ?? [],
-);
-
 export function isCamSourceId(v: unknown): v is CamSourceId {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(CAM_SOURCES, v);
 }
@@ -279,7 +269,7 @@ export function isValidCamStream(source: CamSourceId, stream: unknown): stream i
 }
 
 /**
- * True solo per URL HTTPS verso un host in allowlist (esatto o per pattern),
+ * True solo per URL HTTPS verso un host in allowlist (esatto),
  * senza credenziali. La porta è ammessa solo se fa parte dell'host consentito.
  */
 export function isAllowedCamUrl(raw: string): boolean {
@@ -290,7 +280,7 @@ export function isAllowedCamUrl(raw: string): boolean {
     return false;
   }
   if (u.protocol !== 'https:' || u.username !== '' || u.password !== '') return false;
-  return CAM_ALLOWED_HOSTS.has(u.host) || CAM_ALLOWED_HOST_PATTERNS.some((p) => p.test(u.host));
+  return CAM_ALLOWED_HOSTS.has(u.host);
 }
 
 /**

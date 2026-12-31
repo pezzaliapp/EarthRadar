@@ -234,17 +234,14 @@ export const SOURCE_RULES = {
       return `https://cwwp2.dot.ca.gov/data/${d}/cctv/image/${name}/${name}.jpg`;
     },
   },
-  // Iowa DOT: id = stream "<n>/<area>/<camera>" (videoN.iowadot.gov:8888), poster su atmsqf.
+  // Iowa DOT: id = stream "<area>/<camera>" (video.iowadot.gov/hls), poster su atmsqf.
   iowa: {
     kind: 'L',
-    idPattern: /^\d{1,2}\/[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,60}$/i,
+    idPattern: /^[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,60}$/i,
     bbox: [40.3, -96.7, 43.6, -90.1],
     minCount: 200,
-    streamPattern: /^\d{1,2}\/[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,60}$/i,
-    streamUrl: (ref) => {
-      const [n, ...rest] = ref.split('/');
-      return `https://video${n}.iowadot.gov:8888/${rest.join('/')}/playlist.m3u8`;
-    },
+    streamPattern: /^[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,60}$/i,
+    streamUrl: (ref) => `https://video.iowadot.gov/hls/${ref}/playlist.m3u8`,
     posterPattern: /^snapshots\/public\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]*){1,3}\.jpe?g$/i,
     posterUrl: (_id, ref) => `https://atmsqf.iowadot.gov/${ref}`,
   },
@@ -529,11 +526,11 @@ export function candidatesFromIowa(json) {
   return features.map((f) => {
     const a = f?.attributes ?? {};
     const streamUrl = canonicalUrl(a.VideoURL);
-    const m = /^https:\/\/video(\d{1,2})\.iowadot\.gov:8888\/(.+)\/playlist\.m3u8$/.exec(streamUrl);
+    const m = /^https:\/\/video\.iowadot\.gov\/hls\/(.+)\/playlist\.m3u8$/.exec(streamUrl);
     if (!m) return { skip: 'no_stream' };
     const posterUrl = canonicalUrl(a.ImageURL);
     const p = /^https:\/\/atmsqf\.iowadot\.gov\/(.+)$/.exec(posterUrl);
-    const stream = `${m[1]}/${m[2]}`;
+    const stream = m[1];
     const desc = typeof a.Desc_ === 'string' ? a.Desc_ : '';
     const region = typeof a.REGION === 'string' ? a.REGION.trim() : '';
     const name =

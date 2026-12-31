@@ -72,36 +72,37 @@ describe('camSources — allowlist URL', () => {
     expect(camSnapshotUrl('hktd', 'bad id', t0)).toBeNull();
   });
 
-  it('stream LIVE: solo host ufficiali; porta 8888 ammessa solo per i server video Iowa', () => {
+  it('stream LIVE: solo host ufficiali, senza porte non standard', () => {
     expect(camStreamUrl('caltrans', 'D7/CCTV-196')).toBe('https://wzmedia.dot.ca.gov/D7/CCTV-196.stream/playlist.m3u8');
-    expect(camStreamUrl('iowa', '2/councilbluffs/cbtv74lb')).toBe(
-      'https://video2.iowadot.gov:8888/councilbluffs/cbtv74lb/playlist.m3u8',
+    expect(camStreamUrl('iowa', 'councilbluffs/cbtv74lb')).toBe(
+      'https://video.iowadot.gov/hls/councilbluffs/cbtv74lb/playlist.m3u8',
     );
     for (const [src, ref] of [
       ['caltrans', '../D7/x'],
       ['caltrans', 'D7/x?y=https://evil'],
       ['caltrans', 'D7/a&b'],
-      ['iowa', '2/../../etc'],
-      ['iowa', '2/a/b/c'],
+      ['iowa', 'a/../../etc'],
+      ['iowa', '2/a/b'],
       ['hktd', 'D7/CCTV-196'], // fonte SNAP: nessuno stream
       ['tfl', '00001.00001'],
     ] as const) {
       expect(camStreamUrl(src, ref)).toBeNull();
     }
-    expect(isAllowedCamUrl('https://video2.iowadot.gov:8888/x/playlist.m3u8')).toBe(true);
-    expect(isAllowedCamUrl('https://video2.iowadot.gov:9999/x/playlist.m3u8')).toBe(false);
-    expect(isAllowedCamUrl('https://video2.iowadot.gov.evil.example:8888/x')).toBe(false);
+    expect(isAllowedCamUrl('https://video.iowadot.gov/hls/x/playlist.m3u8')).toBe(true);
+    expect(isAllowedCamUrl('https://video.iowadot.gov:9999/x/playlist.m3u8')).toBe(false);
+    expect(isAllowedCamUrl('https://video2.iowadot.gov:8888/x/playlist.m3u8')).toBe(false); // vecchi server, dismessi
+    expect(isAllowedCamUrl('https://video.iowadot.gov.evil.example/x')).toBe(false);
     expect(isAllowedCamUrl('https://wzmedia.dot.ca.gov:8443/x')).toBe(false);
     expect(isAllowedCamUrl('http://wzmedia.dot.ca.gov/x')).toBe(false);
   });
 
   it('poster LIVE: Caltrans dall’id, Iowa solo da riferimento valido', () => {
     expect(camImageUrl('caltrans', 'd7/abc')).toBe('https://cwwp2.dot.ca.gov/data/d7/cctv/image/abc/abc.jpg');
-    expect(camImageUrl('iowa', '2/a/b', 'SNAPSHOTS/PUBLIC/Metro/cbtv74hd.jpeg')).toBe(
+    expect(camImageUrl('iowa', 'a/b', 'SNAPSHOTS/PUBLIC/Metro/cbtv74hd.jpeg')).toBe(
       'https://atmsqf.iowadot.gov/SNAPSHOTS/PUBLIC/Metro/cbtv74hd.jpeg',
     );
-    expect(camImageUrl('iowa', '2/a/b', '')).toBeNull();
-    expect(camImageUrl('iowa', '2/a/b', 'snapshots/public/../../x.jpg')).toBeNull();
-    expect(camImageUrl('iowa', '2/a/b', 'https://evil.example/x.jpg')).toBeNull();
+    expect(camImageUrl('iowa', 'a/b', '')).toBeNull();
+    expect(camImageUrl('iowa', 'a/b', 'snapshots/public/../../x.jpg')).toBeNull();
+    expect(camImageUrl('iowa', 'a/b', 'https://evil.example/x.jpg')).toBeNull();
   });
 });

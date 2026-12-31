@@ -222,10 +222,10 @@ describe('camCatalogCore — fonti LIVE', () => {
     expect(validateCandidate('caltrans', c)).toMatchObject({ ok: true, record: { stream: 'D4/N242_at_Concord_Av' } });
   });
 
-  it('Iowa: VideoURL (motion video) → stream :8888, ImageURL → poster; senza video → escluso', () => {
+  it('Iowa: VideoURL (motion video) → stream /hls, ImageURL → poster; senza video → escluso', () => {
     const out = candidatesFromIowa({
       features: [
-        { attributes: { Desc_: 'CB - I-680 @ MM 1.1 (130th St)', REGION: 'Council Bluffs', latitude: 41.346072, longitude: -95.935793, VideoURL: 'https://video2.iowadot.gov:8888/councilbluffs/cbtv74lb/playlist.m3u8', ImageURL: 'https://atmsqf.iowadot.gov/SNAPSHOTS/PUBLIC/Metro/cbtv74hd.jpeg' } },
+        { attributes: { Desc_: 'CB - I-680 @ MM 1.1 (130th St)', REGION: 'Council Bluffs', latitude: 41.346072, longitude: -95.935793, VideoURL: 'https://video.iowadot.gov/hls/councilbluffs/cbtv74lb/playlist.m3u8', ImageURL: 'https://atmsqf.iowadot.gov/SNAPSHOTS/PUBLIC/Metro/cbtv74hd.jpeg' } },
         { attributes: { Desc_: 'RWIS', latitude: 42.4, longitude: -93.5, VideoURL: null, ImageURL: 'https://atmsqf.iowadot.gov/snapshots/Public/RWIS/RWIS_84-01.jpg' } },
       ],
     });
@@ -233,18 +233,18 @@ describe('camCatalogCore — fonti LIVE', () => {
     const v = validateCandidate('iowa', out[0]);
     expect(v).toMatchObject({
       ok: true,
-      record: { id: '2/councilbluffs/cbtv74lb', stream: '2/councilbluffs/cbtv74lb', poster: 'SNAPSHOTS/PUBLIC/Metro/cbtv74hd.jpeg', name: 'CB - I-680 @ MM 1.1 (130th St) — Council Bluffs' },
+      record: { id: 'councilbluffs/cbtv74lb', stream: 'councilbluffs/cbtv74lb', poster: 'SNAPSHOTS/PUBLIC/Metro/cbtv74hd.jpeg', name: 'CB - I-680 @ MM 1.1 (130th St) — Council Bluffs' },
     });
   });
 
   it('serializza LIVE come tupla a 8 campi; meta con conteggi LIVE/SNAP; riuso del catalogo precedente', () => {
-    const live = { source: 'iowa', id: '2/a/b', lat: 41.5, lon: -93.6, name: 'X', kind: 'L', stream: '2/a/b', poster: 'snapshots/public/a/b.jpg' };
+    const live = { source: 'iowa', id: 'a/b', lat: 41.5, lon: -93.6, name: 'X', kind: 'L', stream: 'a/b', poster: 'snapshots/public/a/b.jpg' };
     const snap = { source: 'hktd', id: 'H429F', lat: 22.24, lon: 114.15, name: 'A', kind: 'S' };
     const text = serializeCatalog({ hktd: [snap], iowa: [live] });
     const parsed = JSON.parse(text);
     expect(parsed.cams).toEqual([
       ['hktd', 'H429F', 22.24, 114.15, 'A', 'S'],
-      ['iowa', '2/a/b', 41.5, -93.6, 'X', 'L', '2/a/b', 'snapshots/public/a/b.jpg'],
+      ['iowa', 'a/b', 41.5, -93.6, 'X', 'L', 'a/b', 'snapshots/public/a/b.jpg'],
     ]);
     expect(JSON.parse(serializeMeta(text)).kinds).toEqual({ live: 1, snap: 1 });
     expect(recordsFromCatalog(text)).toEqual({ hktd: [snap], iowa: [live] });
@@ -258,8 +258,8 @@ describe('camCatalogCore — fonti LIVE', () => {
   it('pattern/template LIVE dello script = quelli dell’app (stream e poster)', () => {
     expect(camStreamUrl('caltrans', 'D7/CCTV-196')).toBe(SOURCE_RULES.caltrans.streamUrl('D7/CCTV-196'));
     expect(camImageUrl('caltrans', 'd7/abc')).toBe(SOURCE_RULES.caltrans.posterUrl('d7/abc', ''));
-    expect(camStreamUrl('iowa', '2/councilbluffs/cbtv74lb')).toBe(SOURCE_RULES.iowa.streamUrl('2/councilbluffs/cbtv74lb'));
-    expect(camImageUrl('iowa', '2/a/b', 'snapshots/public/a/b.jpg')).toBe(SOURCE_RULES.iowa.posterUrl('2/a/b', 'snapshots/public/a/b.jpg'));
+    expect(camStreamUrl('iowa', 'councilbluffs/cbtv74lb')).toBe(SOURCE_RULES.iowa.streamUrl('councilbluffs/cbtv74lb'));
+    expect(camImageUrl('iowa', 'a/b', 'snapshots/public/a/b.jpg')).toBe(SOURCE_RULES.iowa.posterUrl('a/b', 'snapshots/public/a/b.jpg'));
     for (const s of ['caltrans', 'iowa']) {
       expect(String(SOURCE_RULES[s].idPattern)).toBe(String(CAM_SOURCES[s].idPattern));
       expect(String(SOURCE_RULES[s].streamPattern)).toBe(String(CAM_SOURCES[s].stream.pattern));

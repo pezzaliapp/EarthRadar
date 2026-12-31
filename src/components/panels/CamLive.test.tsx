@@ -40,12 +40,12 @@ const CALTRANS: Cam = {
 };
 const IOWA: Cam = {
   source: 'iowa',
-  id: '2/councilbluffs/cbtv74lb',
+  id: 'councilbluffs/cbtv74lb',
   lat: 41.346,
   lon: -95.9358,
   name: 'CB - I-680 @ MM 1.1 (130th St) — Council Bluffs',
   type: 'live',
-  stream: '2/councilbluffs/cbtv74lb',
+  stream: 'councilbluffs/cbtv74lb',
   poster: 'SNAPSHOTS/PUBLIC/Metro/cbtv74hd.jpeg',
 };
 
@@ -108,7 +108,7 @@ describe('CamCard LIVE — riproduzione', () => {
     await flush();
     expect(hlsImport.count).toBe(1);
     expect(hlsImport.instances[0].loadSource).toHaveBeenCalledWith(
-      'https://video2.iowadot.gov:8888/councilbluffs/cbtv74lb/playlist.m3u8',
+      'https://video.iowadot.gov/hls/councilbluffs/cbtv74lb/playlist.m3u8',
     );
     act(() => {
       video().dispatchEvent(new Event('playing'));
