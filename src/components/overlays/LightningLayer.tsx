@@ -1,10 +1,12 @@
-import { TileLayer } from 'react-leaflet';
+import { useEffect, useRef } from 'react';
+import { useMap } from 'react-leaflet';
 import { useLayersStore } from '@/store/layersStore';
 import {
   LIGHTNING_ATTRIBUTION,
   LIGHTNING_MAX_NATIVE_ZOOM,
   lightningTileUrl,
 } from '@/services/lightningGibs';
+import { LightningTiles } from './LightningTiles';
 
 /**
  * Overlay Fulmini — v1.0 (MVP statico).
@@ -13,6 +15,8 @@ import {
  * una mappa globale di densità fulmini media climatologica. Snapshot
  * statico (no isRealTime, niente refresh). Vedi `services/lightningGibs.ts`
  * per la motivazione della scelta sul GLM real-time non esposto da GIBS.
+ * Le zone senza dati (nere nel tile NASA) sono rese trasparenti da
+ * `LightningTiles`, così la mappa sotto resta visibile.
  *
  * v1.1 (futura): sopra questo tile aggiungeremo marker per gli strike
  * live ricevuti da Blitzortung via WebSocket. Per non dover ridisegnare
@@ -53,22 +57,33 @@ export default function LightningLayer({ liveStrikes }: Props = {}) {
   const enabled = useLayersStore((s) => s.overlays.lightning?.enabled ?? false);
   const opacity = useLayersStore((s) => s.overlays.lightning?.opacity ?? 0.7);
 
-  if (!enabled) return null;
+  const map = useMap();
+  const layerRef = useRef<LightningTiles | null>(null);
 
-  // v1.1 placeholder: quando `liveStrikes` arriverà popolato, qui sopra il
-  // TileLayer aggiungeremo un secondo blocco con CircleMarker animati per
-  // ogni strike. Per ora è no-op, garantisce che la prop esista.
+  useEffect(() => {
+    if (!enabled) return;
+    const layer = new LightningTiles(lightningTileUrl(), {
+      attribution: LIGHTNING_ATTRIBUTION,
+      maxNativeZoom: LIGHTNING_MAX_NATIVE_ZOOM,
+      maxZoom: 9,
+      tileSize: 256,
+    });
+    layer.addTo(map);
+    layerRef.current = layer;
+    return () => {
+      layer.remove();
+      layerRef.current = null;
+    };
+  }, [map, enabled]);
+
+  useEffect(() => {
+    layerRef.current?.setOpacity(opacity);
+  }, [opacity, enabled]);
+
+  // v1.1 placeholder: quando `liveStrikes` arriverà popolato aggiungeremo qui
+  // CircleMarker animati per ogni strike. Per ora è no-op, garantisce che la
+  // prop esista.
   void liveStrikes;
 
-  return (
-    <TileLayer
-      url={lightningTileUrl()}
-      attribution={LIGHTNING_ATTRIBUTION}
-      maxNativeZoom={LIGHTNING_MAX_NATIVE_ZOOM}
-      maxZoom={9}
-      opacity={opacity}
-      crossOrigin
-      tileSize={256}
-    />
-  );
+  return null;
 }
