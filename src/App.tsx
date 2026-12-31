@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import Layout from './components/layout/Layout';
 import HtmlLangSync from './i18n/HtmlLangSync';
+import PageTitle from './components/common/PageTitle';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { SkeletonCard } from './components/common/Skeleton';
 
@@ -24,6 +25,7 @@ export default function App() {
   return (
     <Layout>
       <HtmlLangSync />
+      <PageTitle />
       <ErrorBoundary>
         <Suspense fallback={<PageFallback />}>
           <Routes>

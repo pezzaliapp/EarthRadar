@@ -1,11 +1,12 @@
 /// <reference types="vitest" />
-import { copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SPA_PAGES } from './src/lib/spaPages';
+import it from './src/i18n/it.json';
+import { SPA_PAGES, withPageMeta } from './src/lib/spaPages';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -16,15 +17,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 const BUILD_ID = process.env.VITE_BUILD_ID || Date.now().toString(36);
 
-/** Copia index.html in `<pagina>.html`: vedi `src/lib/spaPages.ts`. */
+/** Pubblica `<pagina>.html` con titolo e anteprima propri: vedi `src/lib/spaPages.ts`. */
 function spaPages(): Plugin {
   return {
     name: 'spa-pages',
-    apply: 'build',
+    transformIndexHtml: (html) => withPageMeta(html, 'home', it.meta.home),
     writeBundle({ dir }) {
       if (!dir) return;
+      const home = readFileSync(path.join(dir, 'index.html'), 'utf8');
       for (const page of SPA_PAGES) {
-        copyFileSync(path.join(dir, 'index.html'), path.join(dir, `${page}.html`));
+        writeFileSync(path.join(dir, `${page}.html`), withPageMeta(home, page, it.meta[page]));
       }
     },
   };

@@ -1,4 +1,26 @@
 {
+  "meta": {
+    "home": {
+      "title": "EarthRadar — Earth from space in real time",
+      "description": "Earthquakes, satellites, aircraft, weather, fires and natural events on a single 2D and 3D map, from public sources such as USGS and NASA."
+    },
+    "anomaly": {
+      "title": "Seismic Anomaly — EarthRadar",
+      "description": "Is current seismic activity unusual? Recent earthquakes compared with the historical distribution. It is not a forecast."
+    },
+    "education": {
+      "title": "Learn: glossary, sources and how to read the data — EarthRadar",
+      "description": "What each EarthRadar layer shows, where the data comes from and what its limits are. With glossary, tutorials and sources."
+    },
+    "radar-mode": {
+      "title": "Radar Mode — EarthRadar",
+      "description": "Earthquakes, satellites and aircraft around you on a vintage phosphor-green radar screen."
+    },
+    "about": {
+      "title": "About — EarthRadar",
+      "description": "What EarthRadar is: the PezzaliAPP educational app about Earth in real time, its data sources, version and sister apps."
+    }
+  },
   "common": {
     "tagline": "Earth from space, in real time.",
     "subtitle": "Everything moving above and below the surface, live.",

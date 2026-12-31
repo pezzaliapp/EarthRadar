@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — titoli e anteprime dei link
+
+- Ogni pagina ha **titolo e descrizione** propri (IT/EN nella scheda del browser, italiano nelle
+  anteprime) e un'immagine per i link condivisi (`public/og-image.jpg`, 1200×630).
+
 ### Fixed — pagine interne aperte direttamente
 
 - Anomalia, Educa, Radar e Info rispondono **200** invece di 404: la build pubblica un file per
