@@ -1,9 +1,11 @@
 /// <reference types="vitest" />
-import { defineConfig } from 'vite';
+import { copyFileSync } from 'node:fs';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SPA_PAGES } from './src/lib/spaPages';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,6 +16,20 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 const BUILD_ID = process.env.VITE_BUILD_ID || Date.now().toString(36);
 
+/** Copia index.html in `<pagina>.html`: vedi `src/lib/spaPages.ts`. */
+function spaPages(): Plugin {
+  return {
+    name: 'spa-pages',
+    apply: 'build',
+    writeBundle({ dir }) {
+      if (!dir) return;
+      for (const page of SPA_PAGES) {
+        copyFileSync(path.join(dir, 'index.html'), path.join(dir, `${page}.html`));
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: '/EarthRadar/',
   define: {
@@ -21,6 +37,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    spaPages(),
     VitePWA({
       registerType: 'autoUpdate',
       // Registrazione dal bundle hashato (src/lib/pwaUpdate.ts) con URL per build,
@@ -73,7 +90,13 @@ export default defineConfig({
         // quando l'utente accende il layer CAM (CAM OFF = zero traffico CAM).
         // hls.js (player LIVE) escluso dal precache: si scarica solo al primo
         // "GUARDA IN DIRETTA" su browser senza HLS nativo (CAM OFF = zero hls.js).
-        globIgnores: ['**/Globe3D-*.js', '**/cam/**', '**/hls.light-*.js'],
+        // Copie di index.html per le pagine interne: offline basta index.html.
+        globIgnores: [
+          '**/Globe3D-*.js',
+          '**/cam/**',
+          '**/hls.light-*.js',
+          ...SPA_PAGES.map((page) => `${page}.html`),
+        ],
         // App shell: NON servita dalla precache per le navigazioni (vedi la
         // route "er-app-shell" sotto): online arriva sempre l'index.html
         // pubblicato; la copia precachata resta il fallback offline.
