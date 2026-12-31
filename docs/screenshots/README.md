@@ -1,21 +1,10 @@
 # Screenshots
 
-Place capture artifacts here:
+Images used in the main README, taken from the live site in Italian:
 
-- `home-2d.png` — Home in 2D view (default mobile)
-- `home-3d.png` — Home in 3D Globe view (default desktop)
-- `layers-active.png` — Layer panel with EONET + ISS + Aircraft enabled
-- `iss-pass.png` — ISS panel with pass predictor + .ics export
+- `home-2d.jpg` — 2D map with VIIRS, earthquakes and active fires (1440 px wide)
+- `home-3d.jpg` — 3D globe (1440 px wide)
+- `mobile.jpg` — 2D map on a phone (390 × 844, 2x)
 
-## How to generate
-
-```bash
-npm run dev
-# open http://localhost:5173/EarthRadar/ in Chrome
-# DevTools → Cmd+Shift+P → "Capture full size screenshot"
-# rename and drop here
-```
-
-Recommended viewport sizes:
-- Desktop: 1440 × 900
-- Mobile: 390 × 844 (iPhone 14 Pro)
+To refresh them, open the site in Chrome, set the viewport in DevTools and use
+Cmd+Shift+P → "Capture screenshot". Do not show your own location.

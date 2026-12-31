@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Docs — README e licenza
+
+- Aggiunti il file `LICENSE` (MIT, già dichiarata) e gli screenshot; il README descrive le fonti
+  attuali (FlyItalyADSB, incendi NASA GIBS, climatologia dei fulmini).
+
 ### Changed — GOES live senza zone vuote
 
 - Dove GOES-East non arriva (Europa compresa) si vede lo sfondo **VIIRS del giorno prima**, con una
