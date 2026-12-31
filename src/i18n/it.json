@@ -417,7 +417,7 @@
         "fires": {
           "title": "Incendi NASA FIRMS",
           "what": "Quando un satellite NASA passa sopra una zona, le telecamere termiche misurano la temperatura del suolo. Se trovano un punto molto più caldo del contesto — un fuoco, una colata di lava, un giacimento di gas che brucia, una raffineria — lo classificano come «hotspot» e lo segnano sulla mappa nel giro di qualche ora.",
-          "where": "NASA FIRMS (Fire Information for Resource Management System) — sensori VIIRS su Suomi-NPP e NOAA-20, MODIS su Terra e Aqua. Risoluzione 375 m (VIIRS) o 1 km (MODIS).",
+          "where": "NASA FIRMS (Fire Information for Resource Management System) — sensori VIIRS su Suomi-NPP e NOAA-20, MODIS su Terra e Aqua. Risoluzione 375 m (VIIRS) o 1 km (MODIS). Senza una chiave FIRMS, EarthRadar mostra i punti VIIRS NOAA-20 di ieri e oggi disegnati da NASA GIBS, senza FRP né confidence.",
           "howToRead": "Quando un satellite vede un punto caldo non sa se è un fuoco vero o un riflesso di metallo arrugginito al sole. Il valore FRP, in megawatt, è la sua stima di quanto quel punto sta davvero bruciando — pochi MW per un piccolo rogo agricolo, decine di MW per un incendio di foresta, oltre cento per un megafire australiano. La «confidence» (low/nominal/high) dice quanto l'algoritmo è sicuro di non essersi confuso.",
           "limits": "Tre limiti seri da tenere a mente. I satelliti polari passano due volte al giorno su una stessa zona, quindi un fuoco notturno sotto le nuvole può sfuggire. Raffinerie, vulcani e camini industriali sembrano sempre fuochi, e vanno filtrati a mano. La conferma a terra non c'è: un hotspot rosso non è una notizia di stampa, è solo un satellite che ha visto qualcosa di caldo."
         },
@@ -560,12 +560,12 @@
         "wms": {
           "term": "WMS",
           "definition": "Web Map Service: il fratello maggiore di WMTS, ma non a piastrelle pre-cucinate — ogni richiesta restituisce un'immagine generata al volo per il bounding box richiesto. Più flessibile, più lento, meno cacheabile.",
-          "example": "Alcuni layer scientifici NASA esistono in WMS prima di essere generati come WMTS: utile per analisi su misura, troppo costoso per una webapp consumer."
+          "example": "Gli incendi di EarthRadar arrivano così: la NASA li pubblica come dati vettoriali e il suo WMS li disegna in immagini pronte per la mappa."
         },
         "adsB": {
           "term": "ADS-B",
           "definition": "Automatic Dependent Surveillance-Broadcast: il sistema con cui un aereo trasmette in chiaro la propria posizione, quota, velocità ogni mezzo secondo. Chiunque con un ricevitore SDR da 20 euro può ascoltarlo.",
-          "example": "OpenSky federa migliaia di ricevitori ADS-B amatoriali in giro per il mondo. Il transponder di un Boeing 747 trasmette su 1090 MHz."
+          "example": "FlyItalyADSB, la fonte degli aerei di EarthRadar, riunisce i ricevitori ADS-B di una rete comunitaria. Il transponder di un Boeing 747 trasmette su 1090 MHz."
         },
         "epoch": {
           "term": "Epoch (TLE)",
@@ -735,13 +735,13 @@
           "frequency": "Più volte al giorno per i satelliti attivi, sporadica per i detriti",
           "citation": "Kelso, T.S. (n.d.) CelesTrak — Two-Line Element Sets and Orbital Data. https://celestrak.org/"
         },
-        "opensky": {
-          "glyph": "OS",
-          "name": "OpenSky Network",
-          "provides": "Stati ADS-B in tempo reale di aerei civili globalmente, federando ricevitori amatoriali. API REST gratuita (rate-limited) + dataset storici per la ricerca.",
-          "license": "CC BY 4.0 per la ricerca, termini d'uso specifici per usi commerciali",
-          "frequency": "Real-time (1-30 secondi tipici per aerei in vista)",
-          "citation": "Schäfer, M., Strohmeier, M., Lenders, V., Martinovic, I. and Wilhelm, M., 2014. Bringing up OpenSky: A large-scale ADS-B sensor network for research. In Proceedings of the 13th international symposium on Information processing in sensor networks (pp. 83-94). https://opensky-network.org/"
+        "flyitalyadsb": {
+          "glyph": "FIA",
+          "name": "FlyItalyADSB",
+          "provides": "Posizioni reali di aerei civili (ADS-B e MLAT) raccolte da una rete comunitaria di ricevitori. EarthRadar le riceve tramite il proprio gateway, solo per l'area osservata.",
+          "license": "CC BY-SA 4.0",
+          "frequency": "Circa ogni 30 secondi per l'area osservata",
+          "citation": "Dati aerei: FlyItalyADSB, dati ADS-B/MLAT, licenza CC BY-SA 4.0. https://flyitalyadsb.com/"
         },
         "openmeteo": {
           "glyph": "OM",
