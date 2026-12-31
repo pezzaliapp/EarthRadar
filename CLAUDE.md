@@ -15,12 +15,12 @@ Strumento divulgativo per appassionati di scienze della Terra, divulgatori, stud
 Copre:
 - 🌍 Terremoti USGS (real-time GeoJSON)
 - 🛰️ Satelliti con propagazione SGP4 vera (CelesTrak TLE + satellite.js)
-- ✈️ Traffico aereo OpenSky live
+- ✈️ Traffico aereo FlyItalyADSB live (tramite il gateway `workers/aircraft-gateway/`)
 - 🌦️ Meteo Open-Meteo + layer radar precipitazioni
 - 🔥 Incendi attivi NASA FIRMS (e/o GIBS Active Fires senza key)
 - 🌪️ Eventi naturali NASA EONET (uragani, eruzioni, iceberg, alluvioni)
 - ☁️ Overlay GIBS (nuvole GOES, temperatura, aerosol/AOD, neve, ghiaccio)
-- ⚡ Fulmini live (best-effort: Blitzortung mirror o GIBS GOES-GLM)
+- ⚡ Fulmini: densità media da NASA GIBS (climatologia LIS, statica, non live)
 - 🌑 Terminatore giorno/notte e linea grigia
 - 🌐 Vista 2D (Leaflet + tile NASA GIBS) **e** vista 3D (Globe stile NASA)
 
@@ -122,7 +122,6 @@ I seguenti comandi sono autorizzati senza chiedere conferma all'utente, **solo d
 - `epic.gsfc.nasa.gov`
 - `earthquake.usgs.gov`
 - `celestrak.org`
-- `opensky-network.org`
 - `api.open-meteo.com`
 - `api.wheretheiss.at`
 - `api.rainviewer.com`
@@ -158,7 +157,8 @@ NON committare nel repo pubblico. Tenere in `~/EarthRadar-private/` o in `/docs/
 2. **PWA scope**: `/EarthRadar/` con `start_url` corrispondente.
 3. **Service Worker** (vite-plugin-pwa):
    - StaleWhileRevalidate per API NASA/USGS/CelesTrak (TTL diversi)
-   - NetworkFirst per OpenSky e ISS live (timeout 4s)
+   - NetworkFirst per ISS live (timeout 4s)
+   - NetworkOnly per il gateway aerei (la cache vive nel gateway)
    - CacheFirst per fallback data e tile GIBS
    - navigateFallback per SPA routing offline
 4. **Cache layer applicativo**: ogni servizio passa da `lib/apiCache.ts` (idb-keyval) con TTL e fallback offline. Doppia protezione (SW + idb-keyval). Pattern identico a MeteorWatch.
@@ -174,7 +174,7 @@ NON committare nel repo pubblico. Tenere in `~/EarthRadar-private/` o in `/docs/
    - Footer di tutte e tre le app: cross-link reciproco verso le sister app.
 10. **i18n**: file JSON in `src/i18n/{it,en}.json`, lingua di default = browser, fallback IT, sync `<html lang>`. Stessa identica pipeline di MeteorWatch.
 11. **Geolocalizzazione**: opt-in via `useGeolocation`. Fallback Reggio Emilia (lat 44.698, lon 10.631) per omaggio al progetto originale, override Roma se preferito.
-12. **Disclaimer**: banner persistente + modale al primo accesso. Fonte dati visibile in ogni layer ("Powered by USGS / NASA GIBS / OpenSky / ...").
+12. **Disclaimer**: banner persistente + modale al primo accesso. Fonte dati visibile in ogni layer ("Powered by USGS / NASA GIBS / FlyItalyADSB / ...").
 13. **Notifiche**: opt-in. Triggers minimi al lancio (terremoti M>=5 vicini, ISS pass visibile). Anti-spam log in localStorage (cooldown 30 min).
 14. **Stile**: dark-space (nero/blu notte profondo), accenti **ciano (#5cf0ff)** e **magenta (#ff5cd0)** coerenti con MeteorWatch, semaforo verde/giallo/rosso per severità eventi, font monospace (JetBrains Mono fallback) per dati tecnici, glassmorphism su card e header. Mobile-first con fix iOS (`--vh` hack, `apple-mobile-web-app-capable`).
 15. **Footer**: link a MeteorWatch, CubeSat Constellation, pezzaliapp.com, GitHub. Label "PezzaliAPP — EarthRadar".
@@ -208,7 +208,7 @@ src/
     panels/      LayerPanel, EventDetail, EventList, LegendPanel
     charts/      OrbitMiniChart, MagnitudeBar
   pages/         Home, Layers, EventDetail, RadarMode (eredità), About, Education
-  services/      usgsQuakesApi, celestrakApi, openSkyApi, openMeteoApi, firmsApi, eonetApi, gibsLayers, blitzortungLightningApi, issApi
+  services/      usgsQuakesApi, celestrakApi, aircraftGatewayApi, aircraftPoller, openMeteoApi, firmsApi, eonetApi, gibsLayers, lightningGibs, issApi
   lib/           apiCache, sgp4Lite, groundTrack, deepLinkBuilder, riskCalculator, dayNightTerminator, formatters, sourceRegistry
   store/         layersStore, settingsStore, userLocationStore, eventsStore
   hooks/         useGeolocation, useNotifications, useOnlineStatus, useNasaApi, useLiveStream, useViewMode
@@ -224,7 +224,7 @@ public/          manifest.json, icons/, fallback-data/, CNAME, robots.txt
 - **Autonomia**: scegli alternative tecniche di pari valore senza chiedere; documenta qui se la scelta è strutturale.
 - **Errori**: 3 tentativi prima di fermarti.
 - **API down**: usa fallback curati (`public/fallback-data/`) e procedi. Mostra badge "fallback" all'utente.
-- **MVP first**: se una feature è troppo complessa, fai MVP e annota TODO nel CHANGELOG. Es: lightning live può partire come overlay statico GIBS GOES-GLM e diventare WebSocket Blitzortung in v1.1.
+- **MVP first**: se una feature è troppo complessa, fai MVP e annota TODO nel CHANGELOG. Es: i fulmini sono partiti come overlay statico (climatologia LIS); il live resta un'idea futura.
 - **FIRMS senza MAP_KEY**: l'app deve funzionare ugualmente. Mostra messaggio + suggerimento link registrazione, e mostra GIBS Active Fires come default.
 - **Disclaimer divulgativo** sempre presente.
 - **Performance**: i layer si caricano on-demand (lazy import dei service). Il globo 3D si attiva solo se l'utente sceglie 3D.
@@ -234,13 +234,13 @@ public/          manifest.json, icons/, fallback-data/, CNAME, robots.txt
 
 Decisioni concordate con l'utente dopo la prima lettura. Vincolanti come le decisioni architetturali sopra.
 
-1. **`gibsLayers` con flag `isRealTime`**: il porting da MeteorWatch usa `date - 1 day` per safety. Per layer real-time (GOES GeoColor, GOES-GLM, Active Fires) NON applicare lo shift: estendere `GibsLayer` con `isRealTime?: boolean` e usare `default` o timestamp recente.
+1. **`gibsLayers` con flag `isRealTime`**: il porting da MeteorWatch usa `date - 1 day` per safety. Per layer real-time (GOES GeoColor) NON applicare lo shift: estendere `GibsLayer` con `isRealTime?: boolean` e usare `default` o timestamp recente.
 2. **`three` deduplicato**: `react-globe.gl` ha `three` come peer. Pinnare `three` alla stessa major usata da `react-globe.gl` e configurare `resolve.dedupe: ['three']` in `vite.config.ts` per evitare l'errore "Multiple instances of Three.js".
-3. **OpenSky degrade graceful**: poll 30s + cache + badge "fonte saturata" se 429 ripetuti. Niente fail hard.
+3. **Aerei (FlyItalyADSB) degrade graceful**: un solo poller, circa 30 s, sempre tramite il gateway (mai il provider dal browser). In caso di errore si rispetta `Retry-After`. Niente fail hard.
 4. **FIRMS è CSV**: parser CSV minimale nel service, non `res.json()`.
 5. **RainViewer come overlay radar precipitazioni**: service distinto (`rainviewerApi.ts`) per il tile WMTS-like del radar. **Open-Meteo resta** per dati punto (current + forecast 8 celle direzionali). Entrambi nel pannello layer "Meteo".
 6. **Texture Blue Marble adattiva**: 2K per mobile, 8K per desktop, via CDN NASA Visible Earth (`visibleearth.nasa.gov` / `eoimages.gsfc.nasa.gov`). Lazy load con switch su `matchMedia('(max-width: 768px)')`.
-7. **Lightning v1.0**: solo GIBS GOES-GLM static. WS Blitzortung rimandato a v1.1 se emerge un mirror stabile e CORS-friendly. Non bloccare la release principale per questo.
+7. **Lightning v1.0**: solo climatologia statica LIS da GIBS (GOES-GLM non è pubblicato da GIBS). WS Blitzortung rimandato a v1.1 se emerge un mirror stabile e CORS-friendly. Non bloccare la release principale per questo.
 8. **Radar Mode (eredità verde fosforo)**: Fase 5 strict optional. Decisione finale dopo che il resto è stabile. Se scartata, motivazione in CHANGELOG.
 
 ## Anti-pattern da evitare (errori del progetto vecchio)

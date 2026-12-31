@@ -90,7 +90,7 @@ export const DATA_SOURCES: DataSourceEntry[] = [
   { id: 'usgsEq', url: 'https://earthquake.usgs.gov/' },
   { id: 'noaaGoes', url: 'https://www.star.nesdis.noaa.gov/goes/' },
   { id: 'celestrak', url: 'https://celestrak.org/' },
-  { id: 'opensky', url: 'https://opensky-network.org/' },
+  { id: 'flyitalyadsb', url: 'https://flyitalyadsb.com/' },
   { id: 'openmeteo', url: 'https://open-meteo.com/' },
   { id: 'rainviewer', url: 'https://www.rainviewer.com/' },
   { id: 'wtiss', url: 'https://wheretheiss.at/' },

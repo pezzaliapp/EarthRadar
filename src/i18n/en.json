@@ -417,7 +417,7 @@
         "fires": {
           "title": "NASA FIRMS Active Fires",
           "what": "When a NASA satellite passes over an area, its thermal cameras measure ground temperature. If they find a point much hotter than its surroundings — a fire, a lava flow, a flaring gas field, a refinery — they classify it as a «hotspot» and tag it on the map within a few hours.",
-          "where": "NASA FIRMS (Fire Information for Resource Management System) — VIIRS sensors on Suomi-NPP and NOAA-20, MODIS on Terra and Aqua. Resolution 375 m (VIIRS) or 1 km (MODIS).",
+          "where": "NASA FIRMS (Fire Information for Resource Management System) — VIIRS sensors on Suomi-NPP and NOAA-20, MODIS on Terra and Aqua. Resolution 375 m (VIIRS) or 1 km (MODIS). Without a FIRMS key, EarthRadar shows yesterday's and today's VIIRS NOAA-20 points drawn by NASA GIBS, with no FRP or confidence.",
           "howToRead": "When a satellite sees a hot pixel it doesn't know whether it's a real fire or a piece of rusty metal reflecting the Sun. The FRP value, in megawatts, is its estimate of how much that point is actually burning — a few MW for a small agricultural fire, dozens of MW for a forest blaze, over a hundred for an Australian megafire. The «confidence» (low/nominal/high) tells you how sure the algorithm is it didn't get fooled.",
           "limits": "Three serious limits to keep in mind. Polar satellites pass twice a day over the same area, so a nighttime fire under cloud cover can be missed. Refineries, volcanoes, and industrial chimneys always look like fires and need to be filtered out by hand. Ground confirmation isn't there: a red hotspot isn't a news story, just a satellite that saw something hot."
         },
@@ -560,12 +560,12 @@
         "wms": {
           "term": "WMS",
           "definition": "Web Map Service: WMTS's older sibling, but not pre-cooked tiles — each request returns an image generated on-the-fly for the requested bounding box. More flexible, slower, less cacheable.",
-          "example": "Some NASA scientific layers exist as WMS before being baked into WMTS: useful for custom analyses, too expensive for a consumer webapp."
+          "example": "EarthRadar's fires work this way: NASA publishes them as vector data and its WMS draws them into images ready for the map."
         },
         "adsB": {
           "term": "ADS-B",
           "definition": "Automatic Dependent Surveillance-Broadcast: the system through which an aircraft broadcasts its position, altitude, and speed in the clear every half-second. Anyone with a 20-euro SDR receiver can listen in.",
-          "example": "OpenSky federates thousands of amateur ADS-B receivers around the world. A Boeing 747's transponder broadcasts on 1090 MHz."
+          "example": "FlyItalyADSB, EarthRadar's aircraft source, brings together the ADS-B receivers of a community network. A Boeing 747's transponder broadcasts on 1090 MHz."
         },
         "epoch": {
           "term": "Epoch (TLE)",
@@ -735,13 +735,13 @@
           "frequency": "Multiple times per day for active satellites, sporadic for debris",
           "citation": "Kelso, T.S. (n.d.) CelesTrak — Two-Line Element Sets and Orbital Data. https://celestrak.org/"
         },
-        "opensky": {
-          "glyph": "OS",
-          "name": "OpenSky Network",
-          "provides": "Real-time global ADS-B aircraft states, federating amateur receivers. Free REST API (rate-limited) + historical datasets for research.",
-          "license": "CC BY 4.0 for research, specific terms for commercial use",
-          "frequency": "Real-time (typical 1-30 seconds for aircraft in view)",
-          "citation": "Schäfer, M., Strohmeier, M., Lenders, V., Martinovic, I. and Wilhelm, M., 2014. Bringing up OpenSky: A large-scale ADS-B sensor network for research. In Proceedings of the 13th international symposium on Information processing in sensor networks (pp. 83-94). https://opensky-network.org/"
+        "flyitalyadsb": {
+          "glyph": "FIA",
+          "name": "FlyItalyADSB",
+          "provides": "Real positions of civil aircraft (ADS-B and MLAT) collected by a community network of receivers. EarthRadar gets them through its own gateway, only for the observed area.",
+          "license": "CC BY-SA 4.0",
+          "frequency": "About every 30 seconds for the observed area",
+          "citation": "Aircraft data: FlyItalyADSB, ADS-B/MLAT data, licensed CC BY-SA 4.0. https://flyitalyadsb.com/"
         },
         "openmeteo": {
           "glyph": "OM",

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — fonti nella sezione Educa
+
+- Gli aerei citano **FlyItalyADSB** (CC BY-SA 4.0) al posto di OpenSky; incendi e voce WMS spiegano
+  il servizio NASA GIBS usato oggi.
+
 ### Docs — README e licenza
 
 - Aggiunti il file `LICENSE` (MIT, già dichiarata) e gli screenshot; il README descrive le fonti
