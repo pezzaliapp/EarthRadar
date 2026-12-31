@@ -142,6 +142,19 @@ textarea:focus-visible,
   font-family: inherit;
 }
 
+/* Controlli Leaflet sopra la mappa ma sotto i pannelli dell'app (scheda CAM = 500). */
+.leaflet-container .leaflet-top,
+.leaflet-container .leaflet-bottom {
+  z-index: 450;
+}
+
+/* Sotto lg il pulsante "Layer" occupa l'angolo in alto a destra: lo zoom parte più in basso. */
+@media (max-width: 1023.98px) {
+  .leaflet-container .leaflet-top.leaflet-right {
+    top: 2.5rem;
+  }
+}
+
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   background: rgba(11, 17, 41, 0.95);

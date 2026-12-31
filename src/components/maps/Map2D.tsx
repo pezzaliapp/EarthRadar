@@ -75,7 +75,8 @@ export default function Map2D({
         <SatelliteTileLayer />
         <GibsOverlayHost />
         <TerminatorOverlay />
-        <ZoomControl position="bottomright" />
+        {/* In alto a destra: in basso ci sono radar pioggia (destra) e attribuzioni (sinistra). */}
+        <ZoomControl position="topright" />
         <MapRefBridge mapRef={mapRef} />
         {children}
       </MapContainer>
