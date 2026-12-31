@@ -80,3 +80,34 @@ export function compassGrid(
     return { ...c, lat: p.lat, lon: p.lon };
   });
 }
+
+/**
+ * Riordina gli anelli di un poligono GeoJSON ([lon, lat]) come li vuole il globo 3D
+ * (convenzione d3-geo): contorno esterno in senso orario, buchi in senso antiorario.
+ * Con il verso opposto l'area disegnata è tutta la Terra TRANNE il poligono.
+ *
+ * Presuppone aree regionali (non attorno a un polo); l'antimeridiano è gestito.
+ * Non modifica l'input.
+ */
+export function orientRingsForGlobe(rings: number[][][]): number[][][] {
+  return rings.map((ring, i) => {
+    const isClockwise = signedRingArea(ring) < 0;
+    const wantClockwise = i === 0;
+    return isClockwise === wantClockwise ? ring : [...ring].reverse();
+  });
+}
+
+/** Area piana con segno in gradi² (positiva = antiorario, con il nord in alto). */
+function signedRingArea(ring: number[][]): number {
+  if (ring.length === 0) return 0;
+  // Coordinate relative al primo punto: più precise e continue sull'antimeridiano.
+  const [lon0, lat0] = ring[0];
+  const pts = ring.map(([lon, lat]) => [((lon - lon0 + 540) % 360) - 180, lat - lat0]);
+  let sum = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[(i + 1) % pts.length];
+    sum += x1 * y2 - x2 * y1;
+  }
+  return sum / 2;
+}

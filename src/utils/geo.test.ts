@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { haversineKm, bearingDeg, pointAtDistance, compassGrid } from './geo';
+import {
+  haversineKm,
+  bearingDeg,
+  pointAtDistance,
+  compassGrid,
+  orientRingsForGlobe,
+} from './geo';
 
 describe('haversineKm', () => {
   it('returns 0 for identical points', () => {
@@ -64,5 +70,39 @@ describe('compassGrid', () => {
     const s = grid.find((c) => c.key === 'S')!;
     expect(n.lat).toBeGreaterThan(45);
     expect(s.lat).toBeLessThan(45);
+  });
+});
+
+describe('orientRingsForGlobe', () => {
+  // Quadrato di 1° in senso antiorario, come i poligoni delle alluvioni EONET.
+  const ccw = [[9, 45], [10, 45], [10, 46], [9, 46], [9, 45]];
+  const cw = [...ccw].reverse();
+
+  it('gira in senso orario il contorno esterno antiorario', () => {
+    expect(orientRingsForGlobe([ccw])).toEqual([cw]);
+  });
+
+  it('lascia invariato un contorno già orario', () => {
+    expect(orientRingsForGlobe([cw])).toEqual([cw]);
+  });
+
+  it('mette i buchi in senso antiorario', () => {
+    expect(orientRingsForGlobe([ccw, cw])).toEqual([cw, ccw]);
+    expect(orientRingsForGlobe([cw, ccw])).toEqual([cw, ccw]);
+  });
+
+  it('riconosce il verso anche a cavallo dell’antimeridiano', () => {
+    const dateline = [[179, 0], [-179, 0], [-179, 1], [179, 1], [179, 0]];
+    const reversed = [...dateline].reverse();
+    expect(orientRingsForGlobe([dateline])).toEqual([reversed]);
+    expect(orientRingsForGlobe([reversed])).toEqual([reversed]);
+  });
+
+  it('non modifica i dati ricevuti e accetta anelli vuoti', () => {
+    const input = [ccw.map((p) => [...p])];
+    orientRingsForGlobe(input);
+    expect(input).toEqual([ccw]);
+    expect(orientRingsForGlobe([])).toEqual([]);
+    expect(orientRingsForGlobe([[]])).toEqual([[]]);
   });
 });

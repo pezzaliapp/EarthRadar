@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — alluvioni sul globo 3D
+
+- Le aree alluvionate NASA EONET sono disegnate **solo dove sono davvero**: prima il globo le
+  leggeva al rovescio e colorava di blu quasi tutta la Terra.
+
 ### Fixed — webcam dell'Iowa di nuovo visibili
 
 - L'Iowa DOT ha spostato i video su `video.iowadot.gov`: l'app usa i **nuovi indirizzi ufficiali** e

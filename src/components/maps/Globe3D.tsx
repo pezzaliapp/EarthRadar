@@ -46,6 +46,7 @@ import {
 import type { Cam } from '@/services/camCatalog';
 import { CAM_LIVE_COLOR, CAM_MARKER_COLOR } from '@/services/camSources';
 import { filterByType } from '@/lib/camExplorer';
+import { orientRingsForGlobe } from '@/utils/geo';
 
 /**
  * Vista 3D EarthRadar.
@@ -525,7 +526,7 @@ export default function Globe3D() {
           const cat = eonetCategorySpec(e.categories[0]?.id);
           out.push({
             kind: 'eonet-polygon',
-            coordinates: g.coordinates as number[][][],
+            coordinates: orientRingsForGlobe(g.coordinates),
             color: cat.color,
           });
         }
