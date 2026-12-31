@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — il layer fulmini non copre più la mappa di nero
+
+- Le zone senza dati, nere nelle immagini NASA, ora sono **trasparenti**: sotto si vedono la mappa
+  e gli altri layer.
+
 ### Fixed — testi su fulmini e fonti
 
 - Il pannello fulmini dice che è una **media storica**, non dati live, e non promette più una
