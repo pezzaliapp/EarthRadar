@@ -1,9 +1,9 @@
 {
   "v": 2,
-  "hash": "2ee4ddccf79cee6d",
-  "total": 4792,
+  "hash": "9f22e58b6cee11a1",
+  "total": 4752,
   "kinds": {
-    "live": 2163,
+    "live": 2123,
     "snap": 2629
   },
   "counts": {
@@ -11,7 +11,7 @@
     "digitraffic": 806,
     "hktd": 1011,
     "caltrans": 1500,
-    "iowa": 658,
+    "iowa": 618,
     "ingv": 2,
     "cnrismar": 3
   }

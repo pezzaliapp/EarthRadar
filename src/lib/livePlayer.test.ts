@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HLS_CONFIG, hasActiveLive, startLive, stopActiveLive, type HlsCtor } from './livePlayer';
 
 const URL_A = 'https://wzmedia.dot.ca.gov/D7/CCTV-196.stream/playlist.m3u8';
-const URL_B = 'https://video2.iowadot.gov:8888/cedarrapids/crtv59lb/playlist.m3u8';
+const URL_B = 'https://video.iowadot.gov/hls/cedarrapids/crtv59lb/playlist.m3u8';
 
 /** Finta hls.js: registra le chiamate e permette di emettere eventi. */
 function makeFakeHls(supported = true) {
