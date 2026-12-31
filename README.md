@@ -7,43 +7,43 @@
 [![Deploy](https://github.com/pezzaliapp/EarthRadar/actions/workflows/deploy.yml/badge.svg)](https://github.com/pezzaliapp/EarthRadar/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)](LICENSE)
 [![PWA](https://img.shields.io/badge/PWA-installable-magenta)](https://www.alessandropezzali.it/EarthRadar/)
-[![Tests](https://img.shields.io/badge/tests-285%2B-brightgreen)](https://github.com/pezzaliapp/EarthRadar/actions)
+[![Tests](https://img.shields.io/badge/tests-940%2B-brightgreen)](https://github.com/pezzaliapp/EarthRadar/actions)
 
 🌐 **Live**: https://www.alessandropezzali.it/EarthRadar/
 ☄️ **Sister apps**: [MeteorWatch](https://github.com/pezzaliapp/MeteorWatch) · [CubeSat Constellation](https://github.com/pezzaliapp/CubeSat_Constellation)
 
 ## Screenshots
 
-> Generate locally with `npm run dev` + DevTools full-page capture (instructions in [`docs/screenshots/`](docs/screenshots/)).
-
-| 2D map view (default mobile) | 3D globe view (default desktop) |
+| 2D map: VIIRS, earthquakes, active fires | 3D globe with day/night terminator |
 | --- | --- |
-| ![Home 2D](docs/screenshots/home-2d.png) | ![Home 3D](docs/screenshots/home-3d.png) |
+| ![2D map](docs/screenshots/home-2d.jpg) | ![3D globe](docs/screenshots/home-3d.jpg) |
+
+<p align="center"><img src="docs/screenshots/mobile.jpg" width="260" alt="EarthRadar on a phone"></p>
 
 ---
 
 ## English
 
-EarthRadar is an open-source Progressive Web App (PWA) that aggregates **public USGS, NASA, NOAA, CelesTrak, OpenSky, Open-Meteo data** to give an at-a-glance view of what's happening on Earth right now — from space.
+EarthRadar is an open-source Progressive Web App (PWA) that aggregates **public USGS, NASA, NOAA, CelesTrak, FlyItalyADSB, Open-Meteo data** to give an at-a-glance view of what's happening on Earth right now — from space.
 
 | Feature | Description |
 |---|---|
 | 🌐 **Dual view** | 2D map (Leaflet + NASA GIBS tiles) **and** 3D globe (Blue Marble + Black Marble night) — toggle anytime |
 | 🌍 **Earthquakes** | USGS real-time GeoJSON, marker scaled by magnitude, severity traffic light |
 | 🛰️ **Satellites** | True SGP4 propagation from CelesTrak TLE via `satellite.js`, 90-min ground track |
-| ✈️ **Aircraft** | OpenSky live ADS-B states with heading vectors |
+| ✈️ **Aircraft** | Real ADS-B/MLAT positions from the FlyItalyADSB network, through the EarthRadar gateway, with heading vectors |
 | 🌦️ **Weather** | Open-Meteo current + precipitation radar overlay |
-| 🔥 **Wildfires** | NASA FIRMS active fires (with `MAP_KEY`) or GIBS Active Fires fallback |
+| 🔥 **Wildfires** | Yesterday's and today's heat detections from NASA GIBS (VIIRS, no key), or detailed NASA FIRMS hotspots with a `MAP_KEY` |
 | 🌪️ **Natural events** | NASA EONET — hurricanes, eruptions, icebergs, floods |
 | ☁️ **GIBS overlays** | Real-time clouds (GOES), surface temperature, aerosol, snow, sea ice |
-| ⚡ **Lightning** | Best-effort live (Blitzortung mirror) or static GIBS GOES-GLM |
+| ⚡ **Lightning** | Average lightning density from NASA LIS (static climatology, not live) |
 | 🛰️ **ISS Live** | Real-time position + ground track + day/night terminator |
 | 🌑 **Day/night terminator** | Solar position computed client-side |
 | 📷 **CAM — public webcams** | **CAM Explorer** (areas · map area · search) over ~4,800 cameras. **LIVE** = real HLS video: Caltrans (California), Iowa DOT, INGV Etna/Aeolian volcanoes and CNR-ISMAR Venice via GARR.tv. **SNAP** = periodically refreshed images: TfL London, Fintraffic Finland, Hong Kong TD. Video starts only on tap, one stream at a time, expandable/full-screen player, per-source licence and attribution, €0 (no keys, no proxy) |
 | 📱 **PWA** | Offline cache, installable, mobile-first dark theme, glassmorphism |
 | 🌍 **i18n** | Italian + English with browser auto-detection |
 | 🔔 **Opt-in alerts** | Nearby M≥5 earthquakes, visible ISS passes |
-| 🔗 **Sister-app deep links** | Click an asteroid → opens MeteorWatch · click a satellite → opens CubeSat |
+| 🔗 **Sister-app deep links** | Click a satellite → opens it in CubeSat · link to MeteorWatch |
 
 ### Quick start
 
@@ -51,7 +51,7 @@ EarthRadar is an open-source Progressive Web App (PWA) that aggregates **public 
 git clone https://github.com/pezzaliapp/EarthRadar.git
 cd EarthRadar
 npm install
-cp .env.example .env  # optional: VITE_NASA_API_KEY, VITE_FIRMS_MAP_KEY
+cp .env.example .env  # optional: VITE_FIRMS_MAP_KEY
 npm run dev           # → http://localhost:5173/EarthRadar/
 ```
 
@@ -74,7 +74,7 @@ should generate **their own**, free of charge:
 
 > The production deploy on GitHub Pages does **not** ship a key (it's a static
 > frontend; each consumer brings their own). Without a key, the app falls back
-> automatically to **GIBS Active Fires** (daily, no-key) and shows a banner
+> automatically to **NASA GIBS** heat detections (yesterday + today, no key) and shows a banner
 > with a CTA to register a personal key.
 
 ### Architecture
@@ -85,7 +85,7 @@ should generate **their own**, free of charge:
 - **Zustand + persist** for state, versioned migrations on each schema bump
 - **`satellite.js`** for SGP4/SDP4 propagation (no fake `INCLINATION`/`RA_OF_ASC_NODE` mapping)
 - **vite-plugin-pwa (Workbox)**: 12+ origins with per-API caching strategies, manual `globIgnores` to keep the heavy 3D bundle out of the install precache
-- **Vitest + Testing Library** — 285+ tests covering pure logic (formatters, deep links, SGP4 wrappers, pass predictor, ICS exporter, notifications) and component smoke (Home, Layout a11y)
+- **Vitest + Testing Library** — 940+ tests covering pure logic (formatters, deep links, SGP4 wrappers, pass predictor, ICS exporter, notifications) and component smoke (Home, Layout a11y)
 - **NASA Blue Marble + Black Marble textures** hosted locally (`public/textures/`) to avoid CORS issues with the NASA CDN
 
 ### Deploy
@@ -113,18 +113,18 @@ EarthRadar is part of the **PezzaliAPP** family of educational tools. The three 
 | [**EarthRadar**](https://github.com/pezzaliapp/EarthRadar) | "What's happening on Earth right now?" — multi-source live map | `?lat=&lon=&view=&layers=` |
 | [**CubeSat Constellation**](https://github.com/pezzaliapp/CubeSat_Constellation) | "What does that orbit look like in 3D?" — TLE-driven 3D viewer | `?tle=<base64>&name=<name>` |
 
-Click a satellite in EarthRadar → opens its TLE in CubeSat. Click an asteroid event → opens MeteorWatch. Self-share copies the current map state. See [`src/lib/deepLinkBuilder.ts`](src/lib/deepLinkBuilder.ts).
+Click a satellite in EarthRadar → opens its TLE in CubeSat. Self-share copies the current map state. See [`src/lib/deepLinkBuilder.ts`](src/lib/deepLinkBuilder.ts).
 
 ### Credits
 
 - USGS — Earthquake real-time GeoJSON
-- NASA / JPL — GIBS, EPIC, EONET, FIRMS
+- NASA / JPL — GIBS (including LIS lightning climatology), EONET, FIRMS
 - NOAA — GOES imagery via NASA GIBS
 - CelesTrak — TLE data
-- OpenSky Network — ADS-B aircraft states
+- FlyItalyADSB — ADS-B/MLAT aircraft positions (CC BY-SA 4.0)
 - Open-Meteo — Free weather and precipitation API
 - wheretheiss.at — ISS live position
-- Blitzortung community — Lightning detection
+- RainViewer — precipitation radar
 - OpenStreetMap contributors
 - CAM LIVE — Caltrans (public domain unless otherwise indicated) · Iowa Department of Transportation (CC BY 4.0) · INGV – Osservatorio Etneo, doi:10.13127/etna/tvchn and doi:10.13127/aeolian/tvchn (CC BY 4.0) · CNR-ISMAR (CC BY 4.0) · video via GARR.tv
 - CAM SNAP — Powered by TfL Open Data · Fintraffic / digitraffic.fi (CC BY 4.0) · Transport Department, HKSAR Government — DATA.GOV.HK
@@ -132,7 +132,7 @@ Click a satellite in EarthRadar → opens its TLE in CubeSat. Click an asteroid 
 
 ### License
 
-MIT © 2026 Alessandro Pezzali
+[MIT](LICENSE) © 2026 Alessandro Pezzali
 
 ### Author
 
@@ -142,26 +142,26 @@ MIT © 2026 Alessandro Pezzali
 
 ## Italiano
 
-EarthRadar è una **PWA open-source** che aggrega dati pubblici **USGS, NASA, NOAA, CelesTrak, OpenSky, Open-Meteo** per dare a colpo d'occhio cosa sta succedendo sulla Terra adesso — vista dallo spazio.
+EarthRadar è una **PWA open-source** che aggrega dati pubblici **USGS, NASA, NOAA, CelesTrak, FlyItalyADSB, Open-Meteo** per dare a colpo d'occhio cosa sta succedendo sulla Terra adesso — vista dallo spazio.
 
 | Feature | Descrizione |
 |---|---|
 | 🌐 **Doppia vista** | Mappa 2D (Leaflet + tile NASA GIBS) **e** globo 3D (Blue Marble + Black Marble notte) — toggle in qualsiasi momento |
 | 🌍 **Terremoti** | USGS GeoJSON real-time, marker scalati per magnitudo, semaforo severità |
 | 🛰️ **Satelliti** | Propagazione SGP4 vera da TLE CelesTrak via `satellite.js`, ground track 90 min |
-| ✈️ **Aerei** | OpenSky stati ADS-B live con vettori di rotta |
+| ✈️ **Aerei** | Posizioni ADS-B/MLAT reali dalla rete FlyItalyADSB, tramite il gateway EarthRadar, con vettori di rotta |
 | 🌦️ **Meteo** | Open-Meteo corrente + overlay radar precipitazioni |
-| 🔥 **Incendi** | NASA FIRMS active fires (con `MAP_KEY`) o GIBS Active Fires come fallback |
+| 🔥 **Incendi** | Punti di calore di ieri e oggi da NASA GIBS (VIIRS, senza chiave), oppure hotspot dettagliati NASA FIRMS con una `MAP_KEY` |
 | 🌪️ **Eventi naturali** | NASA EONET — uragani, eruzioni, iceberg, alluvioni |
 | ☁️ **Overlay GIBS** | Nuvole real-time (GOES), temperatura superficie, aerosol, neve, ghiaccio |
-| ⚡ **Fulmini** | Best-effort live (mirror Blitzortung) o GIBS GOES-GLM statico |
+| ⚡ **Fulmini** | Densità media dei fulmini da NASA LIS (climatologia statica, non live) |
 | 🛰️ **ISS Live** | Posizione real-time + ground track + terminatore giorno/notte |
 | 🌑 **Terminatore** | Posizione solare calcolata client-side |
 | 📷 **CAM — webcam pubbliche** | **CAM Explorer** (aree · zona mappa · cerca) su ~4.800 camere. **LIVE** = vero video HLS: Caltrans (California), Iowa DOT, vulcani Etna ed Eolie INGV e CNR-ISMAR Venezia via GARR.tv. **SNAP** = immagini aggiornate periodicamente: TfL Londra, Fintraffic Finlandia, Hong Kong TD. Il video parte solo al tocco, uno stream alla volta, player espandibile/schermo intero, licenza e attribuzione per fonte, costo €0 (nessuna chiave, nessun proxy) |
 | 📱 **PWA** | Cache offline, installabile, tema dark mobile-first, glassmorphism |
 | 🌍 **i18n** | Italiano + inglese con auto-detection |
 | 🔔 **Alert opzionali** | Terremoti M≥5 nelle vicinanze, passaggi ISS visibili |
-| 🔗 **Deep link sister app** | Click su un asteroide → apre MeteorWatch · click su un satellite → apre CubeSat |
+| 🔗 **Deep link sister app** | Click su un satellite → lo apre in CubeSat · collegamento a MeteorWatch |
 
 ### Avvio rapido
 
@@ -169,7 +169,7 @@ EarthRadar è una **PWA open-source** che aggrega dati pubblici **USGS, NASA, NO
 git clone https://github.com/pezzaliapp/EarthRadar.git
 cd EarthRadar
 npm install
-cp .env.example .env  # opzionale: VITE_NASA_API_KEY, VITE_FIRMS_MAP_KEY
+cp .env.example .env  # opzionale: VITE_FIRMS_MAP_KEY
 npm run dev           # → http://localhost:5173/EarthRadar/
 ```
 
@@ -186,18 +186,18 @@ sviluppatore ne genera **una propria**, gratuita:
 
 > Il deploy in produzione su GitHub Pages **non** include una key (è un
 > frontend statico, ognuno usa la sua). Senza key, l'app fa fallback
-> automatico a **GIBS Active Fires** (giornaliero, no key) e mostra un
+> automatico ai punti di calore **NASA GIBS** (ieri e oggi, senza key) e mostra un
 > banner con la CTA per registrarne una.
 
 ### Avviso
 
-> Strumento divulgativo basato su dati pubblici NASA / JPL / USGS / NOAA / CelesTrak / OpenSky / Open-Meteo / OpenStreetMap.
+> Strumento divulgativo basato su dati pubblici NASA / JPL / USGS / NOAA / CelesTrak / FlyItalyADSB / Open-Meteo / OpenStreetMap.
 > **Non sostituisce sistemi ufficiali di protezione civile, navigazione aerea, sismologia, meteorologia operativa o difesa planetaria.**
 > Le posizioni dei satelliti sono propagate da TLE pubblici e hanno incertezza tipica di km su orbite basse. I dati di traffico aereo dipendono dalla copertura dei ricevitori ADS-B.
 
 ### Licenza
 
-MIT © 2026 Alessandro Pezzali
+[MIT](LICENSE) © 2026 Alessandro Pezzali
 
 ### Autore
 
