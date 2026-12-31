@@ -351,12 +351,12 @@
   "lightning": {
     "title": "Lightning",
     "subtitle": "Global mean flash density (LIS / TRMM climatology)",
-    "mvpBanner": "Static MVP — global mean lightning density. Live Blitzortung WebSocket in v1.1.",
+    "mvpBanner": "Historical average — where lightning usually strikes most. It does not show real-time lightning.",
     "detailTitle": "Lightning panel",
-    "detailIntro": "v1.0 shows a climatological density map (events/year/km²). Individual strikes are not queryable — they'll arrive in v1.1 via Blitzortung WebSocket.",
+    "detailIntro": "The map shows how much lightning occurs in an average year (events/year/km²). It does not show individual strikes or ongoing storms.",
     "detailBullet1": "Source: NASA LIS/TRMM (1998–2014) + ISS-LIS, coverage ±38° lat with polar fade.",
     "detailBullet2": "Hottest zones: Central Africa, Indonesia, Florida, Congo basin.",
-    "detailBullet3": "v1.1 will overlay live strikes while keeping this tile as climatological backdrop.",
+    "detailBullet3": "This is not a warning tool: for approaching storms, check official weather services.",
     "attribution": "NASA GIBS · LIS/TRMM Lightning Climatology"
   },
   "education": {
@@ -782,7 +782,7 @@
     "sisterTitle": "Sister apps",
     "sisterIntro": "EarthRadar is part of the PezzaliAPP Earth & Space trilogy:",
     "sourcesTitle": "Data sources",
-    "sources": "USGS · NASA GIBS · NASA FIRMS · NASA EONET · NASA EPIC · CelesTrak · FlyItalyADSB (CC BY-SA 4.0) · Open-Meteo · RainViewer · wheretheiss.at · OpenStreetMap"
+    "sources": "USGS · NASA GIBS · NASA FIRMS · NASA EONET · CelesTrak · FlyItalyADSB (CC BY-SA 4.0) · Open-Meteo · RainViewer · wheretheiss.at · OpenStreetMap"
   },
   "radarMode": {
     "title": "Radar Mode",

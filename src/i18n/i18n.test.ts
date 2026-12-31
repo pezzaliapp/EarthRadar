@@ -168,12 +168,14 @@ describe('translate(): lightning namespace (Fase 2.8)', () => {
     }
   }
 
-  it('IT mvpBanner mentions Blitzortung (v1.1 promise)', () => {
-    expect(translate('it', 'lightning.mvpBanner')).toMatch(/Blitzortung/i);
-  });
-
-  it('EN mvpBanner mentions Blitzortung', () => {
-    expect(translate('en', 'lightning.mvpBanner')).toMatch(/Blitzortung/i);
+  it('dice che i dati non sono in tempo reale e non promette fulmini live', () => {
+    expect(translate('it', 'lightning.mvpBanner')).toMatch(/non mostra i fulmini in tempo reale/i);
+    expect(translate('en', 'lightning.mvpBanner')).toMatch(/not show real-time lightning/i);
+    for (const lang of ['it', 'en'] as const) {
+      for (const key of REQUIRED) {
+        expect(translate(lang, key)).not.toMatch(/Blitzortung|v1\.\d/i);
+      }
+    }
   });
 
   it('attribution mentions LIS and TRMM in both languages', () => {
