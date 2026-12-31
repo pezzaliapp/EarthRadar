@@ -351,12 +351,12 @@
   "lightning": {
     "title": "Fulmini",
     "subtitle": "Densità globale media (climatologia LIS / TRMM)",
-    "mvpBanner": "MVP statico — densità globale media dei fulmini. WebSocket Blitzortung live in v1.1.",
+    "mvpBanner": "Media storica — dove cadono di solito più fulmini. Non mostra i fulmini in tempo reale.",
     "detailTitle": "Pannello fulmini",
-    "detailIntro": "In v1.0 il layer mostra una mappa di densità climatologica (eventi/anno/km²). Singoli strike non interrogabili — arriveranno in v1.1 con WebSocket Blitzortung.",
+    "detailIntro": "La mappa mostra quanti fulmini cadono in media in un anno (eventi/anno/km²). Non riporta i singoli fulmini né i temporali in corso.",
     "detailBullet1": "Sorgente: NASA LIS/TRMM (1998–2014) + ISS-LIS, copertura ±38° lat con sfumatura ai poli.",
     "detailBullet2": "Le zone più \"calde\" sono Africa centrale, Indonesia, Florida, bacino del Congo.",
-    "detailBullet3": "v1.1 sovrapporrà gli strike live mantenendo questo tile come sfondo climatologico.",
+    "detailBullet3": "Non è uno strumento di allerta: per i temporali in arrivo consulta i servizi meteo ufficiali.",
     "attribution": "NASA GIBS · LIS/TRMM Lightning Climatology"
   },
   "education": {
@@ -782,7 +782,7 @@
     "sisterTitle": "Sister app",
     "sisterIntro": "EarthRadar fa parte della trilogia Earth & Space PezzaliAPP:",
     "sourcesTitle": "Fonti dati",
-    "sources": "USGS · NASA GIBS · NASA FIRMS · NASA EONET · NASA EPIC · CelesTrak · FlyItalyADSB (CC BY-SA 4.0) · Open-Meteo · RainViewer · wheretheiss.at · OpenStreetMap"
+    "sources": "USGS · NASA GIBS · NASA FIRMS · NASA EONET · CelesTrak · FlyItalyADSB (CC BY-SA 4.0) · Open-Meteo · RainViewer · wheretheiss.at · OpenStreetMap"
   },
   "radarMode": {
     "title": "Radar Mode",
